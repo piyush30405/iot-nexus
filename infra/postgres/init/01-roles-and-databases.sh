@@ -17,7 +17,7 @@ SQL
 # Same setup for the dev database and the isolated test database (TEST_STRATEGY §1 item 6).
 for db in iotnexus iotn_test_main; do
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$db" <<'SQL'
-CREATE EXTENSION IF NOT EXISTS timescaledb VERSION '2.32.2';
+CREATE EXTENSION IF NOT EXISTS timescaledb VERSION '2.32.3';
 CREATE EXTENSION IF NOT EXISTS citext VERSION '1.8';
 ALTER SCHEMA public OWNER TO iotn_owner;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;

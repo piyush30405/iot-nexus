@@ -6,7 +6,7 @@ Required by ADR-0004 C-4.3 and ENGINEERING_STANDARDS §7 (no AGPL/SSPL/BSL compo
 | Component | Version (pinned by digest) | Licence | Notes for SaaS use |
 |---|---|---|---|
 | PostgreSQL | 18.7 | PostgreSQL Licence (permissive) | — |
-| TimescaleDB | 2.32.2 (image `timescale/timescaledb:2.32.2-pg18`) | Core: Apache-2.0. Compression, continuous aggregates, retention/job policies: **Timescale License (TSL)** | Verified that the image contains `timescaledb-tsl-2.32.2.so`, so it is the full TSL build, not `-oss`. TSL allows using TimescaleDB as the database behind our SaaS. It forbids offering TimescaleDB itself as a hosted database service. Generic managed PostgreSQL does not ship TSL features (ADR-0004) |
+| TimescaleDB | 2.32.3 (image `timescale/timescaledb:2.32.3-pg18`) | Core: Apache-2.0. Compression, continuous aggregates, retention/job policies: **Timescale License (TSL)** | Verified that the image contains `timescaledb-tsl-2.32.3.so` (re-checked 2026-12-31 after the upgrade), so it is the full TSL build, not `-oss`. TSL allows using TimescaleDB as the database behind our SaaS. It forbids offering TimescaleDB itself as a hosted database service. Generic managed PostgreSQL does not ship TSL features (ADR-0004) |
 | Eclipse Mosquitto | 2.1.4 (`eclipse-mosquitto:2.1.4-alpine`) | EPL-2.0 / EDL-1.0 (dual) | Chosen over EMQX ≥ 5.9 (BSL 1.1 restricts SaaS embedding; ADR-0002) |
 | Mailpit | 1.35.1 | MIT | Local development only |
 | Python base image | `python:3.13-slim` (Debian 13) | PSF licence + Debian package licences | — |

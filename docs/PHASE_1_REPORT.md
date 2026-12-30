@@ -13,7 +13,7 @@
 | WP | Delivered | Key files |
 |---|---|---|
 | WP1 hygiene | `.gitignore` (`.env*` except the example), `.gitattributes` (LF for container scripts), `.env.example` (placeholders only), `iotnexus dev init-secrets` (random secrets, mode 600, never overwrites, values never printed) | `.gitignore`, `.env.example`, `backend/src/iotnexus/dev/secrets.py` |
-| WP2 stack | Compose: PostgreSQL 18.7 + TimescaleDB 2.32.2, Mosquitto 2.1.4 (dynsec, no anonymous, no retain, 16 KiB packets), Mailpit 1.35.1, one-shot `migrate` and `mosquitto-init`, `api`/`ingest`/`worker`. **All images pinned by digest**, all ports on 127.0.0.1, non-root processes (backend 10001, mosquitto 1883, postgres 70, mailpit 65534), `no-new-privileges`, read-only backend containers, DB roles `iotn_owner`/`iotn_app`/`iotn_platform` (BYPASSRLS only on platform), separate `iotn_test_main` test DB, **TimescaleDB telemetry off** | `infra/compose.yaml`, `infra/versions.lock`, `infra/postgres/init/…`, `infra/mosquitto/…` |
+| WP2 stack | Compose: PostgreSQL 18.7 + TimescaleDB 2.32.3 (2.32.2 until 2026-12-31), Mosquitto 2.1.4 (dynsec, no anonymous, no retain, 16 KiB packets), Mailpit 1.35.1, one-shot `migrate` and `mosquitto-init`, `api`/`ingest`/`worker`. **All images pinned by digest**, all ports on 127.0.0.1, non-root processes (backend 10001, mosquitto 1883, postgres 70, mailpit 65534), `no-new-privileges`, read-only backend containers, DB roles `iotn_owner`/`iotn_app`/`iotn_platform` (BYPASSRLS only on platform), separate `iotn_test_main` test DB, **TimescaleDB telemetry off** | `infra/compose.yaml`, `infra/versions.lock`, `infra/postgres/init/…`, `infra/mosquitto/…` |
 | WP3 backend | Settings (`SecretStr`), JSON logs with recursive secret redaction, request IDs, error envelope (no input or exception echo), `/healthz` vs `/readyz` (DB + migration head), internal-only `/metrics` (route-template labels), CLI entrypoints. Migration 0001: default privileges + `iotn_current_org()`. RLS catalogue harness. Import-linter contracts. I-1 test-DB guard | `backend/src/iotnexus/**`, `backend/Dockerfile` |
 | WP4 guards | **Disk guard** (50 GiB start floor, mandatory 40 GiB floor, ≤ 5 GiB, ≤ 15 min; caps cannot be loosened). **Retention guard** (shortening refused without a user approval id; audited) + `iotnexus ops retention-set` | `ops/disk_guard.py`, `ops/retention.py` |
 | WP6 backend CI | `.github/workflows/ci.yml` (lint, format, mypy, import contracts, unit, pip-audit; fresh-runner stack + integration = clean-setup check), actions pinned by SHA; `dependabot.yml` | `.github/` |
@@ -74,7 +74,6 @@
 - `sim`, `test` and `observability` Compose profiles are not stubbed (no placeholders); they arrive with their phases.
 - The retention guard's audit sink logs only (no `audit_events` table until Phase 2).
 - Mosquitto dynsec default ACLs are hardened in Phase 3 with the broker verification gate (G-BRK). The broker currently refuses anonymous access, but per-device roles don't exist yet.
-- C-4.5: rehearsal done (§12). The image pin stays at 2.32.2 until the 2.32.3 image is scanned and the D-25 exceptions are reviewed.
 - T-OPS-004 covers HTTP metrics only; ingest, outbox and WS metrics come with their phases.
 - One deprecation warning from `starlette.testclient` (upstream).
 
@@ -208,3 +207,8 @@ Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed.
 - **C-4.5 done:**
   - The TimescaleDB extension update 2.32.2 → 2.32.3 was rehearsed on 259,200 synthetic rows, with compressed chunks and a continuous aggregate. **PASS**: data identical by md5, and writes, refresh and (de)compression all work after the update.
   - Evidence: [measurements/C-4.5-extension-update.md](measurements/C-4.5-extension-update.md). The procedure is in DEPLOYMENT_STRATEGY §4.
+- **TimescaleDB pin bumped to 2.32.3, following the rehearsed procedure:**
+  - The new image's scan has no critical or high finding that isn't already accepted under D-25 (55 unique, all on the list), and it fixes one (CVE-2026-86140, libxml2, moved to `remediated`). No new vulnerability acceptance was needed.
+  - The TSL build was re-checked.
+  - The local stack was upgraded in place with `ALTER EXTENSION timescaledb UPDATE` in each database. T-OPS-007 now asserts 2.32.3.
+

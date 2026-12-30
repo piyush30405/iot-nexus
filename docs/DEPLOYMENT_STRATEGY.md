@@ -16,7 +16,7 @@ No image may run anywhere except this development machine until `uv run python t
 ## 2. Local topology (Docker Compose)
 | Service | Image | Host port (127.0.0.1) | Volume | Profile |
 |---|---|---|---|---|
-| postgres | `timescale/timescaledb:2.32.2-pg18@sha256:6b38…` (see `infra/versions.lock`) | 15432 | `pgdata` | default |
+| postgres | `timescale/timescaledb:2.32.3-pg18@sha256:4deb…` (see `infra/versions.lock`) | 15432 | `pgdata` | default |
 | mosquitto | `eclipse-mosquitto:2.1.4-alpine@sha256:fa12…` | 11883 (dev); 8883 TLS in prod-like (Phase 8) | `mosquitto-data` (dynsec JSON) | default |
 | api | `iotnexus-backend:local` (built from `backend/Dockerfile`) | 18000 | — | default |
 | ingest | same image, `iotnexus ingest` | — (metrics 9101 internal) | — | default |
