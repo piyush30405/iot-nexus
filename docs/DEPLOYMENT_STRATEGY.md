@@ -11,7 +11,7 @@
 | Hosted staging/production | real deployment | **not planned until a Phase 9 approval** (cost, exposure, data residency) |
 
 ### Mandatory gate before any non-local deployment: G-VULN (D-25, C-25.3)
-No image may run anywhere except this development machine until `uv run python tools/vuln_gate.py --target nonlocal` (run from `backend/`) passes on a **fresh** scan. Every critical/high finding must be **remediated**, or **explicitly re-accepted by the user for non-local use** per CVE, with a decision id and expiry, in `docs/security/vulnerability-exceptions.json`. The dev-only Mailpit image must not be deployed. A scan error fails the gate. Status 2026-12-30: **FAIL, 79 blocking findings** (after the backend Perl removal). No non-local deployment is possible.
+No image may run anywhere except this development machine until `uv run python tools/vuln_gate.py --target nonlocal --deploy-images <images being deployed>` (run from `backend/`) passes on a **fresh** scan. Every critical/high finding must be **remediated**, or **explicitly re-accepted by the user for non-local use** per CVE, with a decision id and expiry, in `docs/security/vulnerability-exceptions.json`. The gate needs the exact list of images being deployed: it fails without one, and it fails if the list includes a dev-only image (Mailpit), so a deployment containing Mailpit can never pass. A scan error fails the gate. Status 2026-12-30: **FAIL, 79 blocking findings** (after the backend Perl removal). No non-local deployment is possible.
 
 ## 2. Local topology (Docker Compose)
 | Service | Image | Host port (127.0.0.1) | Volume | Profile |

@@ -239,7 +239,7 @@ Runs against the real pinned Mosquitto image with the production-like config.
   - lengthening needs no flag.
 
 - T-OPS-010 (D-25 C-25.2): every published port in `infra/compose.yaml` binds to `127.0.0.1`; the parser must find at least 5 mappings (no vacuous pass).
-- T-OPS-011 (D-25 C-25.3): the vulnerability gate fails locally on unreviewed or expired findings; it blocks non-local deployment on any critical/high finding without explicit, unexpired non-local acceptance; dev-only images and low severities are excluded; SARIF parsing works.
+- T-OPS-011 (D-25 C-25.3): the vulnerability gate fails locally on unreviewed or expired findings. In non-local mode it requires the explicit list of deployed images, fails if that list is missing or contains a dev-only image (even with zero findings), blocks on any critical/high finding in a deployed image without explicit, unexpired non-local acceptance, and ignores low severities and images not being deployed. SARIF parsing works.
 
 **Engineering**
 - T-ENG-001: import-linter contracts (module boundaries; platform pool confinement).

@@ -2,8 +2,10 @@
 
 Usage (from backend/):
   uv run python tools/vuln_gate.py --target local      # reviewed findings only; fails on new, unreviewed CVEs
-  uv run python tools/vuln_gate.py --target nonlocal   # REQUIRED before any deployment off this machine
-Exit code 0 = pass, 1 = gate failed, 2 = scan error.
+  uv run python tools/vuln_gate.py --target nonlocal --deploy-images timescaledb,mosquitto,backend
+                                                      # REQUIRED before any deployment off this machine;
+                                                      # list exactly the images being deployed
+Exit code 0 = pass, 1 = gate failed, 2 = scan or usage error (e.g. unknown image name).
 """
 
 import argparse
@@ -37,7 +39,15 @@ def images() -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", choices=["local", "nonlocal"], required=True)
+    parser.add_argument(
+        "--deploy-images", default="", help="comma-separated images being deployed (nonlocal)"
+    )
     args = parser.parse_args()
+    deployed = frozenset(i.strip() for i in args.deploy_images.split(",") if i.strip())
+    unknown = sorted(deployed - images().keys())
+    if unknown:
+        print(f"unknown image name(s) {unknown}; known: {sorted(images())}", file=sys.stderr)
+        return 2
     exceptions = json.loads(EXCEPTIONS.read_text(encoding="utf-8"))
     findings = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -49,7 +59,7 @@ def main() -> int:
                 print(f"scan failed for {name}; the gate cannot pass without a scan", file=sys.stderr)
                 return 2
             findings += parse_sarif(name, json.loads(out.read_text(encoding="utf-8")))
-    result = evaluate(findings, exceptions, args.target, date.today())
+    result = evaluate(findings, exceptions, args.target, date.today(), deployed)
     print(f"target={args.target} gated_findings={result.gated_findings} passed={result.passed}")
     for problem in result.problems:
         print(f"  - {problem}")
