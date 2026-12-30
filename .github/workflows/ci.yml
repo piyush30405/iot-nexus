@@ -1,0 +1,104 @@
+# CI for Phase 1: backend and frontend static checks, unit tests, build, and full-stack integration + E2E.
+# Actions are pinned by commit SHA (supply chain, TH-25).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-static-and-unit:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy
+      - name: Documentation consistency (traceability, links, decision log)
+        run: uv run python tools/check_docs.py ..
+      - name: Module boundaries (T-ENG-001)
+        run: uv run lint-imports
+      - name: Unit tests
+        run: uv run pytest -m "not integration"
+      - name: Dependency audit
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --strict -r "$RUNNER_TEMP/requirements.txt"
+
+  frontend-static-unit-build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint (incl. jsx-a11y)
+        run: npm run lint
+      - name: Format
+        run: npm run format:check
+      - name: Type check (strict)
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+  # Follows the README "Getting started" steps on a fresh runner: this is also the clean-setup check (T-NFR-PORT-001).
+  integration:
+    needs: [backend-static-and-unit, frontend-static-unit-build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.13.9"
+      - name: Generate throwaway secrets for this runner
+        run: uv run --project backend iotnexus dev init-secrets
+      - name: Start the stack
+        run: docker compose -f infra/compose.yaml --env-file .env up -d --build --wait
+      - name: Readiness (T-OPS-002)
+        run: curl --fail --silent --show-error http://127.0.0.1:18000/readyz
+      - name: Backend integration tests
+        working-directory: backend
+        run: uv run pytest -m integration
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend E2E against the running stack (Playwright, Chromium)
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f infra/compose.yaml --env-file .env logs --no-color
+      - name: Tear down (ephemeral runner data only)
+        if: always()
+        run: docker compose -f infra/compose.yaml --env-file .env down --volumes
