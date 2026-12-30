@@ -50,6 +50,14 @@ Rules:
 
 ## 4. Migrations
 - Alembic, run by the `migrate` one-shot or `iotnexus db upgrade`. `/readyz` fails if the DB is not at head.
+- TimescaleDB extension update (ADR-0004 C-4.5), for every TimescaleDB version bump:
+  1. rehearse first with `infra/rehearsals/timescaledb-extension-update.sh <current image> <new image>` (synthetic data, isolated; it must PASS);
+  2. re-scan the new image and review the D-25 exceptions;
+  3. update `infra/versions.lock` and `infra/compose.yaml` together;
+  4. restart Postgres on the new image, then run `ALTER EXTENSION timescaledb UPDATE;` as the first command of a fresh `psql -X` session;
+  5. confirm with T-OPS-007.
+
+  A PostgreSQL minor upgrade comes after any TimescaleDB update. Rehearsed 2026-12-31 for 2.32.2 → 2.32.3: [measurements/C-4.5-extension-update.md](measurements/C-4.5-extension-update.md).
 - Expand/contract pattern for anything touching live tables. Destructive migrations (drops, rewrites) need explicit user approval (CLAUDE.md).
 
 ## 5. Backup and restore (FR-OPS-006)

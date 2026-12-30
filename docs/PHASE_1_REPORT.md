@@ -1,6 +1,6 @@
 # Phase 1 report — Repository and infrastructure foundation (backend scope)
 
-- **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete with local evidence**. **Phase 1 is NOT complete**: the first GitHub Actions run is outstanding. **Nothing committed or pushed**, per user instruction.
+- **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete with local evidence**. **Phase 1 is NOT complete**: the first GitHub Actions run is outstanding. The work is pushed on branch `phase-1/foundation` as PR #1 (not merged). The CI jobs have stayed queued, with no runner assigned (see §12).
 - **Authorised scope (user, 2026-12-30):** "Do WP1–4, WP7, WP8 and backend CI now; the frontend waits for Node 24."
 
 ## 1. Prerequisites (verified 2026-12-30, read-only)
@@ -74,7 +74,7 @@
 - `sim`, `test` and `observability` Compose profiles are not stubbed (no placeholders); they arrive with their phases.
 - The retention guard's audit sink logs only (no `audit_events` table until Phase 2).
 - Mosquitto dynsec default ACLs are hardened in Phase 3 with the broker verification gate (G-BRK). The broker currently refuses anonymous access, but per-device roles don't exist yet.
-- C-4.5: the TimescaleDB extension-update rehearsal waits for a newer release to update to.
+- C-4.5: rehearsal done (§12). The image pin stays at 2.32.2 until the 2.32.3 image is scanned and the D-25 exceptions are reviewed.
 - T-OPS-004 covers HTTP metrics only; ingest, outbox and WS metrics come with their phases.
 - One deprecation warning from `starlette.testclient` (upstream).
 
@@ -83,7 +83,7 @@
 **Recorded 2026-12-30:**
 - Decision 1 → **D-12 accepted (final)** at 30 d / 180 d / 2 y.
 - Decision 2 → **D-25 is CONDITIONAL.** The user approved the concept of a local-only exception but asked for complete evidence first. That evidence is now documented in [security/VULNERABILITY_REVIEW_D25.md](security/VULNERABILITY_REVIEW_D25.md): 83 exact CVE IDs, an exploitability classification, fixes, the Perl analysis, exposure verification, and the enforced gate G-VULN (`tools/vuln_gate.py`: local PASS, non-local FAIL by design). **Accepted by the user for local development only (2026-12-30)**, and backend `perl-base` removed (backend image now 0 critical / 0 high).
-- Decision 3 (commit/push) remains open.
+- Decision 3 → **approved 2026-12-31**: `main` ruleset created, branch pushed, PR #1 opened.
 
 1. **D-12 final acceptance:** MX-1 is done (measurements/MX-1.md, ADR-0009 rev. 4). Recommendation: option A (30 d / 180 d / 2 y), ≈ 215–261 GB at W2 with headroom.
 2. **Third-party image CVEs (RR-08):** options:
@@ -95,16 +95,16 @@
 ## 8. Exit criteria (PROJECT_PLAN Phase 1)
 | Criterion | Evidence | State |
 |---|---|---|
-| Clean setup succeeds from documented instructions | clean-setup run (§3) | ✅ local; CI run pending push |
+| Clean setup succeeds from documented instructions | clean-setup run (§3) | ✅ local; CI run pending (§12) |
 | Services start and health checks behave correctly | 6/6 healthy; T-OPS-002 incl. unreachable DB | ✅ |
-| CI checks run successfully | same commands green locally; workflow not yet run on GitHub | ⚠️ pending push approval |
-| No secrets committed | nothing committed; `.env` ignored | ✅ |
-| Frontend skeleton + frontend CI | §11: lint, typecheck, 23 unit tests, build and E2E all green locally | ✅ local; CI run pending push |
+| CI checks run successfully | same commands green locally; on GitHub the jobs stay queued (§12) | ⚠️ pending |
+| No secrets committed | `.env` ignored; pre-push privacy and secret scan; `check_docs.py` in CI | ✅ |
+| Frontend skeleton + frontend CI | §11: lint, typecheck, 23 unit tests, build and E2E all green locally | ✅ local; CI run pending (§12) |
 
-**Phase 1 is not complete** until the first GitHub CI run is green (needs `main` protection + push approval).
+**Phase 1 is not complete** until the first GitHub CI run is green.
 
 ## 9. Next
-- After the commit/push approval and `main` protection: first CI run.
+- First green CI run on PR #1, once GitHub starts the jobs (§12); then the user reviews and decides on the merge.
 - Then Phase 2 (identity, tenancy, admin MFA): recommended model **Opus**.
 
 ## 10. Phase 1 completion checklist (as of 2026-12-30)
@@ -117,18 +117,18 @@
 | 3 | Backend skeleton (WP3): health/readiness, logs, errors, metrics, migrations, RLS harness, module contracts | ☑ | §3: 37 tests pass, strict mypy, 2 contracts kept |
 | 4 | Guards (WP4): disk guard, retention guard | ☑ | T-OPS-008, T-OPS-009 |
 | 5 | Backend CI workflow (WP6) **written and run locally** | ☑ | same commands green locally |
-| 6 | **Backend CI executed on GitHub Actions** | ☐ | needs commit/push approval **and** `main` branch protection (D-21, user) |
+| 6 | **Backend + frontend CI executed on GitHub Actions** | ☐ | PR #1 pushed and the ruleset is active, but GitHub hasn't assigned a runner (§12) |
 | 7 | Frontend skeleton (WP5) + frontend CI jobs | ☑ | §11: strict TS, lint + a11y, 23 unit tests, build, E2E against the real stack; CI jobs added |
 | 8 | README getting started (WP7) + clean-setup check | ☑ | clean-setup run in an isolated copy (§3) |
 | 9 | MX-1 storage measurement (WP8) + D-12 final | ☑ | measurements/MX-1.md; ADR-0009 rev. 4; D-12 accepted |
 | 10 | TimescaleDB validation C-4.1–C-4.4 | ☑ | versions.lock, T-OPS-007, LICENSES.md, image scan |
-| 11 | C-4.5 extension-update rehearsal | ☐ (deferred) | waits for the next TimescaleDB release (nothing to update to yet) |
+| 11 | C-4.5 extension-update rehearsal | ☑ | 2.32.2 → 2.32.3 PASS on populated synthetic data (§12) |
 | 12 | Image vulnerability review (D-25) | ☑ | accepted for local development only; gate G-VULN implemented (T-OPS-011): local PASS, non-local blocks 79 findings |
 | 13 | Backend Perl remediation | ☑ | perl-base force-removed; backend image 0C/0H; roles healthy and ready |
-| 14 | No secrets committed | ☑ | nothing committed; `HEAD` = 1065f71 |
+| 14 | No secrets committed | ☑ | pre-push scan clean; `.env` ignored; repo is public, so `check_docs.py` privacy checks run in CI |
 | 15 | Docs consistency: 77 SRS texts unchanged and traced | ☑ | checker ALL PASSED; SRS diff against HEAD clean |
 
-Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed. Item 11 is tracked to the next TimescaleDB release.
+Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed.
 
 ## 11. WP5 frontend skeleton and frontend CI (2026-12-31)
 **Scope (user, 2026-12-31):** "Proceed with WP5 (frontend skeleton) and the frontend CI jobs from the approved Phase 1 plan." No architectural decision was changed. ADR-0011 gained implementation notes only (the ESLint 9 pin, deferred OpenAPI types).
@@ -194,3 +194,17 @@ Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed. 
   - `.github/workflows/ci.yml`, `README.md`;
   - `docs/{PHASE_1_REPORT,TRACEABILITY,DECISION_LOG,DEPLOYMENT_STRATEGY,ROADMAP,LICENSES}.md`;
   - `docs/adr/0011-languages-and-toolchain.md`.
+
+## 12. Updates 2026-12-31 (after the PR was opened)
+- **PR #1 and review:**
+  - Codex found a real gap in the vulnerability gate: non-local mode skipped Mailpit findings without proving that Mailpit wasn't deployed.
+  - Fixed in `a097011`: the gate now needs `--deploy-images` and fails if a dev-only image is listed. Three new tests; 39 backend tests pass.
+  - The review thread was answered and resolved. Copilot posted only "quota exhausted", which isn't a code finding.
+- **CI on GitHub: blocked outside the code.**
+  - Run 52817319437 (head `a097011`) and its re-run stayed `queued` with no runner assigned for more than 50 minutes. An earlier run for `8b2e0bc` was cancelled by the workflow's concurrency group when the fix was pushed.
+  - Ruled out: GitHub Actions status (operational, no incidents), repository Actions permissions (enabled, all actions allowed), the `ubuntu-24.04` label (supported) and workflow validity (an invalid workflow fails at once).
+  - This repository has never had a job start, and neither have the owner's other repositories. That points to an account-level hold the owner has to check.
+  - Parked at the user's request (2026-12-31); resume when runners are available.
+- **C-4.5 done:**
+  - The TimescaleDB extension update 2.32.2 → 2.32.3 was rehearsed on 259,200 synthetic rows, with compressed chunks and a continuous aggregate. **PASS**: data identical by md5, and writes, refresh and (de)compression all work after the update.
+  - Evidence: [measurements/C-4.5-extension-update.md](measurements/C-4.5-extension-update.md). The procedure is in DEPLOYMENT_STRATEGY §4.
