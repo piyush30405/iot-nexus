@@ -1,0 +1,121 @@
+# IoT Nexus 2.0: local development stack (ADR-0010, DEPLOYMENT_STRATEGY §2).
+# Run from the repository root:  docker compose -f infra/compose.yaml --env-file .env up -d --build
+# All host ports bind to 127.0.0.1. Image references must match infra/versions.lock (T-OPS-007).
+name: iotnexus
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+x-backend: &backend
+  <<: *hardening
+  build: { context: ../backend }
+  image: iotnexus-backend:local
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: ["ALL"]
+  environment: &backend-env
+    IOTN_ENV: ${IOTN_ENV:-local}
+    IOTN_LOG_LEVEL: ${IOTN_LOG_LEVEL:-INFO}
+    IOTN_DB_HOST: postgres
+    IOTN_DB_PORT: "5432"
+    IOTN_DB_NAME: iotnexus
+    IOTN_DB_APP_PASSWORD: ${IOTN_DB_APP_PASSWORD:?run 'iotnexus dev init-secrets' first}
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    <<: *hardening
+    image: timescale/timescaledb:2.32.2-pg18@sha256:6b38681d5832254df944b5af2afaaacbe624fe51d6a3027d0a6413da4240eedf
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run 'iotnexus dev init-secrets' first}
+      IOTN_DB_OWNER_PASSWORD: ${IOTN_DB_OWNER_PASSWORD:?missing}
+      IOTN_DB_APP_PASSWORD: ${IOTN_DB_APP_PASSWORD:?missing}
+      IOTN_DB_PLATFORM_PASSWORD: ${IOTN_DB_PLATFORM_PASSWORD:?missing}
+      TIMESCALEDB_TELEMETRY: "off"  # image init: disables the telemetry job on fresh volumes (privacy)
+      TS_TUNE_MEMORY: 4GB  # bounded, reproducible tuning on a 16 GB development host
+      TS_TUNE_NUM_CPUS: "4"
+    # Enforced on every start, whatever the data volume's config says (T-OPS-007 checks it).
+    command: ["postgres", "-c", "timescaledb.telemetry_level=off"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init/01-roles-and-databases.sh:/docker-entrypoint-initdb.d/01-roles-and-databases.sh:ro
+    ports: ["127.0.0.1:${IOTN_HOST_PG_PORT:-15432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d iotnexus"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mosquitto-init:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    entrypoint: ["sh", "/init.sh"]
+    environment:
+      IOTN_MQTT_ADMIN_PASSWORD: ${IOTN_MQTT_ADMIN_PASSWORD:?missing}
+    volumes:
+      - mosquitto-data:/mosquitto/data
+      - ./mosquitto/init.sh:/init.sh:ro
+    restart: "no"
+
+  mosquitto:
+    <<: *hardening
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    depends_on:
+      mosquitto-init: { condition: service_completed_successfully }
+    environment:
+      IOTN_MQTT_ADMIN_PASSWORD: ${IOTN_MQTT_ADMIN_PASSWORD:?missing}  # healthcheck only
+    volumes:
+      - mosquitto-data:/mosquitto/data
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports: ["127.0.0.1:${IOTN_HOST_MQTT_PORT:-11883}:1883"]
+    healthcheck:
+      # Proves the listener and the dynsec auth plugin work (anonymous access is refused, so this needs a login).
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -u iotn-admin -P \"$$IOTN_MQTT_ADMIN_PASSWORD\" -q 1 -t '$$CONTROL/dynamic-security/v1' -m '{\"commands\":[{\"command\":\"getDefaultACLAccess\"}]}'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    <<: *hardening
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    user: "65534:65534"
+    ports:
+      - "127.0.0.1:${IOTN_HOST_MAILPIT_UI_PORT:-18025}:8025"
+      - "127.0.0.1:${IOTN_HOST_MAILPIT_SMTP_PORT:-11025}:1025"
+
+  migrate:
+    build: { context: ../backend }
+    image: iotnexus-backend:local
+    command: ["db", "upgrade"]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      <<: *backend-env
+      IOTN_DB_OWNER_PASSWORD: ${IOTN_DB_OWNER_PASSWORD:?missing}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *backend
+    command: ["api"]
+    ports: ["127.0.0.1:${IOTN_HOST_API_PORT:-18000}:8000"]
+
+  ingest:
+    <<: *backend
+    command: ["ingest"]
+
+  worker:
+    <<: *backend
+    command: ["worker"]
+
+volumes:
+  pgdata:
+  mosquitto-data:

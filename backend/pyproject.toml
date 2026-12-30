@@ -1,0 +1,71 @@
+[project]
+name = "iotnexus"
+version = "0.1.0"
+description = "IoT Nexus 2.0 backend: API, ingestion and worker processes (ADR-0001)"
+requires-python = ">=3.13,<3.15"
+dependencies = [
+    "fastapi>=0.120",
+    "uvicorn>=0.38",
+    "pydantic-settings>=2.11",
+    "sqlalchemy[asyncio]>=2.0.44",  # SQLAlchemy 2.1 needs the extra for greenlet
+    "psycopg[binary]>=3.2",
+    "alembic>=1.17",
+    "structlog>=25.4",
+    "prometheus-client>=0.23",
+]
+
+[project.scripts]
+iotnexus = "iotnexus.cli:main"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14",
+    "mypy>=1.18",
+    "pytest>=8.4",
+    "httpx>=0.28",
+    "import-linter>=2.5",
+    "pip-audit>=2.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert and fixed fake passwords by design.
+"tests/**" = ["S101", "S105", "S106"]
+# Standalone measurement tools: long SQL literals, asserts on query results, /tmp inside the scratch container.
+"tools/**" = ["E501", "S101", "S108"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+packages = ["iotnexus"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs the local Compose PostgreSQL (docker compose up postgres)"]
+addopts = "-ra --strict-markers"
+
+[tool.importlinter]
+root_package = "iotnexus"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: entrypoints -> transport -> ops -> db (ADR-0001)"
+type = "layers"
+layers = ["iotnexus.cli", "iotnexus.api", "iotnexus.ops", "iotnexus.db"]
+
+[[tool.importlinter.contracts]]
+name = "Persistence layer is transport-free"
+type = "forbidden"
+source_modules = ["iotnexus.db"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn"]
