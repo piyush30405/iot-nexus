@@ -1,6 +1,7 @@
 # Software Requirements Specification (SRS) — IoT Nexus 2.0
 
 **Status:** Planning baseline; architecture and product decisions require validation during Phase 0.  
+**Phase 0 amendments (2026-12-30):** §3, §4.9 (new), §6 and §9 are updated to reflect user-approved decisions (`docs/DECISION_LOG.md`). The texts of the 77 FR/NFR requirements are unchanged.  
 **Version:** 1.0
 
 ## 1. Purpose
@@ -22,6 +23,8 @@ A multi-tenant web platform for IoT device lifecycle management, MQTT telemetry 
 - Background Worker (WORKER)
 
 The final permission matrix must be documented before implementation.
+
+> **Phase 0 resolution (2026-12-30):** documented in `docs/AUTHZ_MODEL.md` §2. Release 1 has four fixed organisation roles (org_admin, engineer, operator, analyst) plus a platform-administrator flag with no implicit tenant-data access (ADR-0014, ADR-0005 / D-8). The Device and Background Worker actors are machine identities (AUTHZ_MODEL §5).
 
 ## 4. Functional requirements
 
@@ -110,6 +113,28 @@ The final permission matrix must be documented before implementation.
 - **FR-OPS-005:** Database schema changes shall be managed through versioned migrations.
 - **FR-OPS-006:** Backup and restore procedures shall be documented and tested in the target deployment model.
 
+### 4.9 Requirements added during Phase 0 review (2026-12-30)
+These were added by the user's Phase 0 decisions. They are binding alongside §4/§5 and traced in `docs/TRACEABILITY.md`. The original 77 FR/NFR requirements above are unchanged.
+
+| Id | Requirement | Source |
+|---|---|---|
+| UR-1 | Tenant isolation shall be preserved as a critical security requirement throughout development; any cross-tenant defect is release-blocking. | review round 1 |
+| UR-2 | Negative security tests shall cover cross-tenant access, background workers, WebSockets, exports and database connection pooling. | review round 1 |
+| UR-3 | Mosquitto persistence, offline delivery, authentication, topic ACLs and reconnection shall be tested before the ingestion architecture is finalised. | review round 1 |
+| UR-4 | Kafka, Redis or other infrastructure shall not be introduced without a demonstrated (measured) requirement. | review round 1 |
+| UR-5 | All architecture decisions shall be documented in ADRs. | review round 1 |
+| UR-6 | MFA shall be mandatory for platform administrators and organisation administrators before any production release. | review round 1 (ADR-0006 C-6.1) |
+| C-3.1–C-3.6 | The outbox shall provide idempotency, bounded retry, dead-letter processing, backlog monitoring, load testing and a documented migration path. | ADR-0003 |
+| C-4.1–C-4.6 | PostgreSQL/TimescaleDB versions, extensions, licensing, images, migration and restore procedures shall be pinned and validated. | ADR-0004 |
+| C-9.1–C-9.4 | Database notifications shall be wake-up signals only; REST/DB is authoritative; clients shall reconnect, resubscribe and recover missed critical updates with authorisation checks. | ADR-0007 |
+| C-10.1–C-10.7 | Alert evaluation shall define event- vs ingestion-time use, maximum lateness, duplicate handling, recovery/hysteresis and stale/offline behaviour; late telemetry shall not silently cause missed incidents; limitations and future rule types shall be documented. | ADR-0008 |
+| C-11.1–C-11.7 | Webhooks shall have SSRF protection, private-IP/localhost blocking, DNS-rebinding protection, redirect validation, timeouts, signature verification with secret rotation, and bounded retries with delivery audit records. | ADR-0013 |
+| C-12.1–C-12.8 | Retention defaults are provisional until a bounded storage measurement validates bytes/point, compression, rollups, capacity projections and backup/recovery; no full W2 load test on the user's local machine; destructive retention reduction or permanent data deletion requires explicit user approval. | ADR-0009 |
+| C-14.1–C-14.4 | Release 1 uses four fixed roles with a complete, documented role-permission matrix, consistent across SRS/PRP/authorisation model/traceability, and extensible to database-backed custom roles. | ADR-0014 |
+| C-12.9–C-12.10 | The measured storage and backup/restore evidence shall be kept in ADR-0009; production capacity planning shall account for backups, WAL, indexes and operational headroom. | ADR-0009 (D-12 final) |
+| C-25.1–C-25.4 | Known image vulnerabilities may be excepted for local development only (conditional on evidence review); all services shall stay bound to 127.0.0.1; deployment outside the development machine requires a fresh scan with remediation or explicit per-CVE re-acceptance (gate G-VULN); re-scan on image changes, phase gates and exception expiry. | D-25, security/VULNERABILITY_REVIEW_D25.md |
+| C-15.1–C-15.2 | Authentication throttling and security-critical rate limits shall be enforced consistently across application instances; approximate general rate limiting is acceptable only if documented and unable to weaken security-critical controls. | ADR-0015 |
+
 ## 5. Non-functional requirements
 
 - **NFR-SEC-001:** Enforce least privilege and deny-by-default authorization.
@@ -134,7 +159,7 @@ The final permission matrix must be documented before implementation.
 - User
 - Organization/Tenant
 - Membership
-- Role / Permission
+- Role / Permission. *Phase 0 resolution (ADR-0014, C-14.1):* in release 1 this entity is realised as a fixed, code-defined role→permission matrix, with no database tables. Database-backed custom roles are a documented future extension that does not change the permission identifiers.
 - Device
 - DeviceCredential
 - Sensor / MetricDefinition
@@ -172,16 +197,19 @@ Do not mark a requirement complete without test evidence or an explicitly docume
 
 ## 9. Open decisions
 
+> **Phase 0 status (2026-12-30):** each item below now has a decision record. Current statuses are in `docs/DECISION_LOG.md`.
+
+
 The following require evidence-based recommendations and, where materially consequential, user approval:
-- MQTT broker choice and authentication mode;
-- Redpanda versus Kafka versus simpler broker/worker approach;
-- TimescaleDB versus PostgreSQL-only initial deployment;
-- tenancy enforcement model, including possible PostgreSQL row-level security;
-- invitation and account lifecycle;
-- telemetry retention and expected workload;
-- deployment target and operational budget;
-- notification provider;
-- anomaly-detection scope and evaluation data.
+- MQTT broker choice and authentication mode; → Mosquitto 2 + Dynamic Security, per-device credentials (ADR-0002, Accepted)
+- Redpanda versus Kafka versus simpler broker/worker approach; → PostgreSQL transactional outbox (ADR-0003, Accepted with conditions)
+- TimescaleDB versus PostgreSQL-only initial deployment; → PostgreSQL 18 + TimescaleDB (ADR-0004, Accepted with conditions)
+- tenancy enforcement model, including possible PostgreSQL row-level security; → app authorisation + composite FKs + RLS (ADR-0005, Accepted)
+- invitation and account lifecycle; → server-side sessions, invite-only onboarding, admin MFA before production (ADR-0006, Accepted with conditions)
+- telemetry retention and expected workload; → 30 d / 180 d / 2 y candidate defaults, W1/W2/W3 (ADR-0009, Accepted provisionally; final after MX-1)
+- deployment target and operational budget; → deferred to Phase 9 with portability preserved (ADR-0010, Accepted in part)
+- notification provider; → in-app + SMTP email + signed webhook, no paid provider; production SMTP relay chosen in Phase 9 (ADR-0013, Accepted with conditions)
+- anomaly-detection scope and evaluation data. → deferred until reliable telemetry and a baseline evaluation exist (ADR-0008 / D-16, Accepted)
 
 ## 10. Definition of done
 

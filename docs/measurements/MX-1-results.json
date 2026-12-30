@@ -1,0 +1,72 @@
+{
+  "timings_s": {
+    "load_main": 109.51,
+    "compress_main": 25.35,
+    "refresh_1m": 10.45,
+    "refresh_1h": 0.69,
+    "pg_dump": 9.56,
+    "pg_restore": 4.65
+  },
+  "wal_bytes_per_point_load": 608.2,
+  "main": {
+    "points": 18000000,
+    "chunks": 3,
+    "uncompressed_heap_bytes_per_point": 109.3,
+    "uncompressed_index_bytes_per_point": 119.5,
+    "uncompressed_total_bytes_per_point": 228.8,
+    "compressed_total_bytes_per_point": 9.58,
+    "compression_ratio": 23.9,
+    "checksum_unchanged_by_compression": true
+  },
+  "telemetry_1m": {
+    "rows": 601305,
+    "uncompressed_bytes_per_row": 233.5,
+    "compressed_bytes_per_row": 65.2
+  },
+  "telemetry_1h": {
+    "rows": 11305,
+    "uncompressed_bytes_per_row": 233.3,
+    "compressed_bytes_per_row": 80.4
+  },
+  "per_shape_compressed_bytes_per_point": {
+    "sine_noise": 14.78,
+    "multi_freq_noise": 14.78,
+    "steps": 7.13,
+    "constant": 7.13,
+    "boolean": 7.13,
+    "random_walk": 14.78
+  },
+  "scratch_db_bytes_final": 271840959,
+  "dump_bytes": 142588712,
+  "restore_verified": true,
+  "restore_check": {
+    "original": "18000000:1396641794.91:601305:11305",
+    "restored": "18000000:1396641794.91:601305:11305"
+  },
+  "experiment": "MX-1",
+  "run_at_utc": "2026-12-30T17:31:45+00:00",
+  "image": "timescale/timescaledb:2.32.2-pg18@sha256:6b38681d5832254df944b5af2afaaacbe624fe51d6a3027d0a6413da4240eedf",
+  "settings": {
+    "server_version": "18.7",
+    "shared_buffers": "1GB",
+    "max_wal_size": "1GB",
+    "work_mem": "16MB",
+    "timescaledb.telemetry_level": "off",
+    "timescaledb": "2.32.2"
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "docker_cpus": "22",
+    "docker_mem_bytes": "16467542016"
+  },
+  "free_disk_gib_at_start": 92.5,
+  "dataset": {
+    "devices": 1000,
+    "metrics_per_device": 5,
+    "samples_per_series": 3600,
+    "interval_s": 2,
+    "timestamp_jitter_ms": 50,
+    "chunk_interval": "1 hour"
+  },
+  "scratch_destroyed": true
+}
