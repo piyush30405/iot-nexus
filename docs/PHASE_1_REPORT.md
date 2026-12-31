@@ -1,4 +1,4 @@
-# Phase 1 report — Repository and infrastructure foundation (backend scope)
+# Phase 1 report — Repository, infrastructure, backend and frontend foundation
 
 - **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete**. All three required GitHub Actions checks passed on commit `0e2d055` (run 52841624183), and PR #1 was merged into `main` by the user's approval as merge commit `4d67d8b` (2026-12-31). All Phase 1 exit criteria are met; the phase awaits the user's sign-off (see §13).
 - **Authorised scope (user, 2026-12-30):** "Do WP1–4, WP7, WP8 and backend CI now; the frontend waits for Node 24."
@@ -7,7 +7,7 @@
 | Item | State | Effect |
 |---|---|---|
 | D-20 Node.js 24 | ✅ installed by the user; verified 2026-12-31 from the execution environment: node v24.24.0, npm 11.21.3 | WP5 unblocked and delivered (§11) |
-| D-21 GitHub settings | ⚠️ secret scanning ✅, push protection ✅, **`main` branch protection ❌** | no effect until the first push; must be set before it |
+| D-21 GitHub settings | ✅ secret scanning ✅, push protection ✅ (2026-12-30); `main` protection ✅ (ruleset `main-protection`, 2026-12-31) | was required before the first push; set before it |
 
 ## 2. Delivered
 | WP | Delivered | Key files |

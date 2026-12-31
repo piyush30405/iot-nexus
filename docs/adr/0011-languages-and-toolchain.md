@@ -1,6 +1,6 @@
 # ADR-0011 — Languages, frameworks and toolchain
 
-- **Status:** **Accepted** (Phase 0 sign-off, 2026-12-30, D-19). D-20 host Node 24: user action **incomplete**; D-21 repo settings: user action **partial** (see DECISION_LOG) · **Approval:** routine, except the host Node.js upgrade (environment change on the user's machine) · **Date:** 2026-12-30
+- **Status:** **Accepted** (Phase 0 sign-off, 2026-12-30, D-19). D-20 host Node 24: user action **done** (2026-12-31); D-21 repo settings: user action **done** (2026-12-31, `main-protection` ruleset active; see DECISION_LOG) · **Approval:** routine, except the host Node.js upgrade (environment change on the user's machine) · **Date:** 2026-12-30
 - **Requirements:** NFR-MAINT-001, NFR-TEST-001, NFR-PORT-001, NFR-UX-001
 
 ## Context
