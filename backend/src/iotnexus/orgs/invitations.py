@@ -297,6 +297,7 @@ class InvitationService:
         inv = await self._lookup(token, meta)
         async with self.engine.begin() as conn:
             exists = await users.by_email(conn, inv.email) is not None
+        await self.throttle.succeeded(meta.ip, self.clock.now())
         return Preview(organization_name=inv.organization_name, role=inv.role, account_exists=exists)
 
     async def accept(
@@ -383,4 +384,5 @@ class InvitationService:
                     details={"role": inv.role, "new_account": existing is None},
                 ),
             )
+        await self.throttle.succeeded(meta.ip, now)
         return Accepted(inv.organization_id, session_token, enrollment_token)

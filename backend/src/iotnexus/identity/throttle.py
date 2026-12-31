@@ -54,9 +54,13 @@ _ATTEMPT = text(
     """
 )
 _RESET = text("DELETE FROM auth_throttle WHERE key = :key")
+# A success refunds the attempt it was counted for. If that brings the key back within the free
+# allowance, any short lock the attempt itself started is lifted too. A key that is still over the allowance
+# keeps its lock, so offsetting failures with own successes never unlocks a hard-locked key.
 _REFUND = text(
-    "UPDATE auth_throttle SET failures = greatest(failures - 1, 0) "
-    "WHERE key = :key AND (locked_until IS NULL OR locked_until <= :now)"
+    "UPDATE auth_throttle SET failures = greatest(failures - 1, 0), "
+    "locked_until = CASE WHEN failures - 1 <= :free THEN NULL ELSE locked_until END "
+    "WHERE key = :key"
 )
 
 
@@ -109,9 +113,17 @@ class Throttle:
         except SQLAlchemyError:
             raise DependencyUnavailable() from None
 
+    async def succeeded(self, ip: str | None, now: datetime, *, reset: str | None = None) -> None:
+        """After a successful verification: reset the account key and refund the IP attempt, so only
+        failures accumulate per IP (many admins behind one NAT are never locked by good attempts)."""
+        if reset:
+            await self.reset(reset)
+        if ip:
+            await self.refund(self.key("ip", ip), now)
+
     async def refund(self, key: str, now: datetime) -> None:
         try:
             async with self._engine.begin() as conn:
-                await conn.execute(_REFUND, {"key": key, "now": now})
+                await conn.execute(_REFUND, {"key": key, "free": FREE_ATTEMPTS})
         except SQLAlchemyError:
             raise DependencyUnavailable() from None

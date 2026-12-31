@@ -79,7 +79,16 @@ TB1 browser↔API · TB2 device↔broker · TB3 broker/app↔DB (internal networ
 | TH-27 | TB1–TB3 | D | DB outage cascades into data loss | manual-ack backpressure, broker bounded queue, readiness gating | T-TEL-011, T-OPS-002 |
 | TH-28 | public repo | I | Secrets committed to a **public** GitHub repo | `.gitignore` for `.env*`, `.env.example` only fake values, push protection (needs repo setting), pre-commit secret check (Phase 1) | CI + setting |
 
-## 4. Residual risks (need explicit user acceptance)
+**Phase 2 re-run (2026-12-31): new threats found during design and implementation.**
+
+| ID | Boundary | STRIDE | Threat | Controls | Verification |
+|---|---|---|---|---|---|
+| TH-29 | TB1 | S/E | Admin takeover by enrolling an attacker's authenticator with only the password, before the real admin enrols | Enrolment needs e-mail possession: invitation token or single-use 30 min link (D-29); the session grants nothing until then (P2-1) | T-IAM-015 |
+| TH-30 | TB1/TB6 | E | One tenant's admin resets a multi-org user's password or MFA and takes over their other tenants | Resets are platform-CLI only (D-30); org admins can only deactivate the membership in their own org | T-ORG-004, platform CLI tests |
+| TH-31 | TB1 | D | Lock-out of many users behind one IP (office NAT) caused by their own successful attempts counting on the IP key | Successes refund the IP attempt; only failures accumulate (ADR-0015 mechanism unchanged) | T-IAM-020 |
+| TH-32 | TB1/TB3 | I | One-time tokens (invitation, enrolment, reset) leaking through URL paths into access or proxy logs | Tokens only in request bodies and URL fragments; route templates logged, never raw paths; no token in any response | T-IAM-021, T-ORG-003 |
+| TH-33 | TB3 | E | Ordinary request handlers reaching the BYPASSRLS platform pool | Engine confined to `ops.platform`, created lazily, kept off the shared service container; import-linter contracts | T-ENG-001, T-IAM-018 |
+ (need explicit user acceptance)
 | ID | Risk | Why accepted for release 1 | Revisit |
 |---|---|---|---|
 | RR-01 | MFA optional for non-admin roles; no SSO (admins: MFA mandatory before production, C-6.1) | Admin accounts carry the escalation risk and are covered; others rely on throttling + strong passwords | before any public deployment |

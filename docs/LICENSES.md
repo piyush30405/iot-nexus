@@ -27,7 +27,16 @@ FastAPI (MIT), Starlette (BSD-3), Uvicorn (BSD-3), Pydantic / pydantic-settings 
 | pycparser | 3.12 | BSD-3-Clause | transitive (cffi) |
 | segno | 1.6.6 | BSD-3-Clause | TOTP enrolment QR code as SVG; no dependencies |
 
-**Common-password list.** `backend/src/iotnexus/identity/data/common_passwords.txt` is currently an **interim, project-authored** list (no third-party content). The approved external dataset (D-32) replaces it once its download is approved, with its source, licence and SHA-256 recorded here.
+**Common-password list (D-32, download approved by the user 2026-12-31).** `backend/src/iotnexus/identity/data/common_passwords.txt` holds the 12+ character entries of SecLists `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt`, plus a few project-authored entries.
+
+| Item | Value |
+|---|---|
+| Source | https://github.com/danielmiessler/SecLists, commit `1a7bb9127eca9e6ff2fc0301c597fe6e16a0cb56` |
+| Licence | MIT |
+| Upstream file | 835,538 bytes, SHA-256 `c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0`; its git blob hash matches the repository listing |
+| Bundled file | 1,205 entries, 18,619 bytes, SHA-256 `e6fdcc29e39eb1bee5cf485ee81dc5097a6eadc49800a72c75e397ba3e05ce19` |
+
+The provenance is also recorded in the file's header. It is data only: never executed, and loaded at startup, failing closed if it is missing or empty.
 
 ## Frontend dependencies (Phase 1 WP5; resolved 2026-12-31)
 - **Runtime (shipped in the built bundle):** React and React DOM (MIT), React Router (MIT), TanStack Query (MIT).

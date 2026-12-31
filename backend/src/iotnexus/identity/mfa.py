@@ -288,7 +288,7 @@ class MfaService:
         if failed:
             await self._failed(principal, meta, "enrollment")
             raise ValidationFailed("The verification code is not valid.", details=[("code", "invalid")])
-        await self.identity.throttle.reset(self.identity.throttle.key("mfa", str(principal.user_id)))
+        await self._succeeded(principal, meta)
         return token, [recovery_codes.display(c) for c in codes]
 
     async def _replace_recovery_codes(self, conn: AsyncConnection, user_id: uuid.UUID) -> list[str]:
@@ -308,6 +308,10 @@ class MfaService:
         if meta.ip:
             keys.append(self.identity.throttle.key("ip", meta.ip))
         await self.identity.throttle.attempt(keys, self.clock.now())
+
+    async def _succeeded(self, principal: Principal, meta: RequestMeta) -> None:
+        throttle = self.identity.throttle
+        await throttle.succeeded(meta.ip, self.clock.now(), reset=throttle.key("mfa", str(principal.user_id)))
 
     async def _failed(self, principal: Principal, meta: RequestMeta, kind: str) -> None:
         await record_detached(self.engine, self._event("auth.mfa_failed", principal, meta, kind=kind))
@@ -370,7 +374,7 @@ class MfaService:
         if not ok:
             await self._failed(principal, meta, "totp" if code is not None else "recovery_code")
             raise ValidationFailed("The verification code is not valid.", details=[("code", "invalid")])
-        await self.identity.throttle.reset(self.identity.throttle.key("mfa", str(principal.user_id)))
+        await self._succeeded(principal, meta)
         return token
 
     async def verify_totp_for_reauth(self, principal: Principal, code: str, meta: RequestMeta) -> bool:
@@ -378,7 +382,9 @@ class MfaService:
         await self._throttled(principal, meta)
         async with self.engine.begin() as conn:
             ok = await self._use_totp(conn, principal, code)
-        if not ok:
+        if ok:
+            await self._succeeded(principal, meta)
+        else:
             await self._failed(principal, meta, "reauth")
         return ok
 

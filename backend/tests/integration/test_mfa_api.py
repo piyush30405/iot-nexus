@@ -327,3 +327,24 @@ def test_cli_bootstraps_a_platform_admin_with_totp_and_no_secret_leaks(
     assert "platform.admin_created" in actions and "auth.mfa_verified" in actions
     dumped = repr(logs) + repr(api_logs)
     assert result.totp_secret_b32 not in dumped and all(code not in dumped for code in result.recovery_codes)
+
+
+def test_successful_mfa_steps_never_lock_a_shared_ip(settings: Settings, owner_engine: Engine) -> None:
+    """Regression: good verifications from one IP (an office NAT) must not accumulate on the IP key."""
+    email, uid = seed_user(owner_engine, role="org_admin")
+    shared_ip = f"2001:db8:3::{uuid.uuid4().hex[:4]}"
+
+    async def scenario(make: Make, clock: FixedClock) -> None:
+        first = make(ip=shared_ip)
+        await login(first, email)
+        secret, _ = await enrol(first, uid, clock)
+        for _ in range(12):  # well past the 5 free attempts, all inside one 15-minute window
+            clock.advance(timedelta(seconds=30))
+            c = make(ip=shared_ip)
+            assert (await login(c, email)).status_code == 200
+            r = await c.post(
+                "/api/v1/auth/mfa/verify", json={"code": code_for(secret, clock)}, headers=csrf(c)
+            )
+            assert r.status_code == 200, r.text
+
+    run(settings, scenario)

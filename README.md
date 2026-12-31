@@ -84,3 +84,28 @@ npm run e2e            # end-to-end smoke test against the running stack
 ```
 
 Backend host ports can be changed in `.env`. The frontend dev server reads `IOTN_HOST_FRONTEND_PORT` (default 15173) and `IOTN_API_ORIGIN` (default `http://127.0.0.1:18000`) from the environment. Stop the stack with `docker compose -f infra/compose.yaml --env-file .env down`. Do not add `--volumes` unless you intend to delete the local database permanently.
+
+## First sign-in (Phase 2: identity, tenancy, admin MFA)
+
+There is no default account. Create the first platform administrator on this machine. The command runs as the migration owner, asks for the password twice, and prints the TOTP secret and 10 recovery codes **once**:
+
+```sh
+# Run from the repository root while the stack is up; values come from your local .env (LOCAL ONLY)
+IOTN_DB_HOST=127.0.0.1 IOTN_DB_PORT=15432 uv run --project backend --env-file .env \
+  iotnexus admin create-platform-admin --email you@example.test --name "Your Name"
+```
+
+Then:
+1. Open the web app (`npm run dev` in `frontend/`, http://127.0.0.1:15173).
+2. Sign in, and enter the code from your authenticator app.
+3. Under **Platform**, create an organisation and invite its administrator.
+
+Invitation and MFA-setup e-mails go to the local Mailpit sink at http://127.0.0.1:18025. Nothing is really sent.
+
+Account recovery is platform-CLI only (D-30). Each command is audited and signs the user out everywhere:
+- `iotnexus admin reset-password --email …`
+- `iotnexus admin reset-mfa --email …`
+- `iotnexus admin deactivate-user --email …`
+- `iotnexus admin reactivate-user --email …`
+
+From the host, also set `IOTN_SMTP_HOST=127.0.0.1 IOTN_SMTP_PORT=11025` so the e-mailed links reach Mailpit.

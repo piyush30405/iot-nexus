@@ -102,9 +102,7 @@ class IdentityService:
             )
             raise InvalidCredentials()
 
-        await self.throttle.reset(email_key)
-        if ip_key:
-            await self.throttle.refund(ip_key, now)
+        await self.throttle.succeeded(meta.ip, now, reset=email_key)
         async with self.engine.begin() as conn:
             if self.passwords.needs_rehash(user.password_hash):
                 await users.rehash(conn, user.id, self.passwords.hash(password), now)
@@ -271,6 +269,7 @@ class IdentityService:
                 raise invalid
             await users.set_password(conn, user.id, self.passwords.hash(new_password), now)
             revoked = await sessions.revoke_all(conn, user.id)
+            reset_key = keys[0]
             await record(
                 conn,
                 self._event(
@@ -283,3 +282,4 @@ class IdentityService:
                     details={"sessions_revoked": revoked},
                 ),
             )
+        await self.throttle.succeeded(meta.ip, now, reset=reset_key)

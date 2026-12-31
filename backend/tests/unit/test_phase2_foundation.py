@@ -134,3 +134,15 @@ def test_no_session_level_tenant_setting_anywhere_in_source() -> None:
         if SESSION_SET.search(p.read_text(encoding="utf-8"))
     ]
     assert offenders == []
+
+
+def test_bundled_password_denylist_loads_with_recorded_provenance() -> None:
+    from iotnexus.identity.passwords import MIN_LENGTH, load_denylist
+
+    path = SRC / "identity" / "data" / "common_passwords.txt"
+    entries = load_denylist(path)
+    assert len(entries) >= 1000 and "1qaz2wsx3edc" in entries
+    assert all(len(e) >= MIN_LENGTH for e in entries)  # shorter ones fail the length rule anyway
+    header = path.read_text(encoding="utf-8")
+    assert "SecLists" in header and "MIT" in header
+    assert "c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0" in header

@@ -70,7 +70,7 @@ class Settings(BaseSettings):
     session_key: SecretStr = SecretStr("")  # HMAC key binding CSRF tokens to sessions
     require_admin_mfa: bool = True  # C-6.1; prod refuses to start with False
     trusted_proxy_cidrs: Annotated[list[str], NoDecode] = Field(default_factory=list)
-    public_origin: str = "http://localhost:5173"  # Origin allowlist for unsafe methods (CSRF, TH-03)
+    public_origin: str = "http://127.0.0.1:15173"  # SPA origin: Origin allowlist (TH-03) and e-mail links
     smtp_host: str = "mailpit"
     smtp_port: int = 1025
     smtp_timeout_s: float = 5.0  # A-1

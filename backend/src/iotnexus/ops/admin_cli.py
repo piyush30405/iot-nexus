@@ -9,8 +9,9 @@ P2-11). Passwords are read from the TTY (or, for automation, one line on stdin w
 """
 
 import asyncio
+import sys
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -26,6 +27,13 @@ from iotnexus.identity.passwords import Passwords
 from iotnexus.identity.users import normalise_email
 from iotnexus.mail import Mailer
 from iotnexus.orgs.policy import requires_mfa
+
+
+def _run[T](coro: Coroutine[Any, Any, T]) -> T:
+    """psycopg async cannot use the Windows Proactor loop; operators may run the CLI on a Windows host."""
+    if sys.platform == "win32":
+        return asyncio.run(coro, loop_factory=asyncio.SelectorEventLoop)
+    return asyncio.run(coro)
 
 
 @dataclass(frozen=True)
@@ -107,7 +115,7 @@ def create_platform_admin(
     *,
     now: datetime | None = None,
 ) -> BootstrapResult:
-    return asyncio.run(
+    return _run(
         _create_platform_admin(settings, passwords, email, display_name, password, now or datetime.now(UTC))
     )
 
@@ -256,12 +264,12 @@ async def _set_status(settings: Settings, email: str, status: str) -> None:
 
 
 def reset_password(settings: Settings, email: str, mailer: Mailer, *, now: datetime | None = None) -> None:
-    asyncio.run(_reset_password(settings, email, mailer, now or datetime.now(UTC)))
+    _run(_reset_password(settings, email, mailer, now or datetime.now(UTC)))
 
 
 def reset_mfa(settings: Settings, email: str, mailer: Mailer, *, now: datetime | None = None) -> bool:
-    return asyncio.run(_reset_mfa(settings, email, mailer, now or datetime.now(UTC)))
+    return _run(_reset_mfa(settings, email, mailer, now or datetime.now(UTC)))
 
 
 def set_user_status(settings: Settings, email: str, status: str) -> None:
-    asyncio.run(_set_status(settings, email, status))
+    _run(_set_status(settings, email, status))
