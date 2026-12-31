@@ -1,6 +1,6 @@
 # Phase 2 plan: identity, tenancy and admin MFA
 
-- **Status:** **Proposed, awaiting the user's review of the security-critical design (§4).** No Phase 2 implementation has started.
+- **Status:** **Approved by the user on 2026-12-31.** S-1…S-6 and A-1/A-2 are approved, with mandatory conditions P2-1…P2-12 (DECISION_LOG D-27…D-34). Implementation is authorised, starting with WP2.0.
 - **Date:** 2026-12-31
 - **Branch:** `phase-2/identity-tenancy-mfa`, cut from `main` at `e362556` (tag `phase-1-complete`).
 - **Authorised by:** the user on 2026-12-31: "I authorize the start of IoT Nexus Phase 2". First step: architecture review and plan only.

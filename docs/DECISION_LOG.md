@@ -35,6 +35,30 @@ Every product, architecture and process decision, with its approval status.
 | D-24 | Every architecture decision has an ADR; ADR-0008 split (notifications → ADR-0013); ADR-0012/0014/0015 added | adr/README.md | routine (implements UR-5) | **Approved** 2026-12-30 (Phase 0 sign-off) | — |
 | D-25 | Local-development-only exception for known CVEs in the pinned third-party images (TimescaleDB 5C/54H, Mosquitto 0C/20H, Mailpit 0C/1H). Backend `perl` (2C/1H) **remediated** by force-removing perl-base (backend now 0C/0H) | [security/VULNERABILITY_REVIEW_D25.md](security/VULNERABILITY_REVIEW_D25.md), THREAT_MODEL RR-08 | user | **Approved: local development only** (user, 2026-12-30, after reviewing the evidence) | C-25.1 local development only. C-25.2 all services bound to 127.0.0.1 (verified; T-OPS-010). C-25.3 mandatory gate G-VULN (`tools/vuln_gate.py --target nonlocal --deploy-images <images being deployed>`, T-OPS-011) before any deployment off this machine: remediate, or get explicit per-CVE non-local re-acceptance. C-25.4 re-scan on every image change, every phase gate and before the 2027-03-31 expiry |
 | D-26 | Phase 1 (foundation) sign-off | [PHASE_1_REPORT.md](PHASE_1_REPORT.md) §8, §10, §13 | user | **Approved** 2026-12-31 (user: "Sign off Phase 1") | Evidence: CI green on `0e2d055` (run 52841624183); PR #1 merged as `4d67d8b`; docs PR #4 merged as `6175338`. Phase 2 stays on hold until the user explicitly authorises it |
+| D-27 | S-1: cross-org membership lookup through narrow `SECURITY DEFINER` functions (one user's memberships; one membership), not an extra RLS policy | PHASE_2_PLAN §4, ADR-0005 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | P2-4 |
+| D-28 | S-2: org-less audit events: `iotn_app` may only INSERT rows with `organization_id IS NULL` (insert-only RLS policy); read only via the platform pool; no app UPDATE/DELETE | PHASE_2_PLAN §4, ADR-0005 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | P2-7 |
+| D-29 | S-3: first MFA enrolment of an MFA-required user needs e-mail possession (invitation token, or a single-use 30 min enrolment link e-mailed to the account); first platform admin enrols in the CLI | PHASE_2_PLAN §4, ADR-0006 C-6.1 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | P2-1, P2-2 |
+| D-30 | S-4: password, MFA and account resets are platform-admin CLI only in release 1; audited; revoke all sessions | PHASE_2_PLAN §4, ADR-0006 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | P2-11 |
+| D-31 | S-5: sensitive self-service actions need re-authentication within 10 min (password, plus current TOTP when MFA is enabled) | PHASE_2_PLAN §4, ADR-0006 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | — |
+| D-32 | S-6: dependencies `argon2-cffi`, `cryptography`, `segno` and a bundled common-password dataset | PHASE_2_PLAN §4–5, ENGINEERING_STANDARDS §7 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | pinned versions, verified licences, vulnerability audit (P2-12) |
+| D-33 | A-1: invitation/enrolment e-mail sent synchronously to SMTP after commit (5 s timeout, delivery status, re-send issues a new token; link never shown to the inviter) until the Phase 4 outbox | PHASE_2_PLAN §4 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | P2-11 |
+| D-34 | A-2: members of a suspended org get 403 `org_suspended` on that org's routes | PHASE_2_PLAN §4 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | — |
+
+### Phase 2 mandatory security conditions (user, 2026-12-31)
+| Id | Condition |
+|---|---|
+| P2-1 | Admin accounts receive no application permissions before successful MFA enrolment |
+| P2-2 | Enrolment tokens are single-use, short-lived and bound to the intended user |
+| P2-3 | TOTP replay protection is mandatory |
+| P2-4 | Database security functions have restricted execution privileges and a safe `search_path` |
+| P2-5 | Tenant isolation is enforced through PostgreSQL RLS, including FORCE RLS |
+| P2-6 | Platform database credentials are never available to ordinary application request handlers |
+| P2-7 | Audit records stay append-only, with no application-level UPDATE or DELETE privileges |
+| P2-8 | Passwords use Argon2id with documented parameters |
+| P2-9 | AES-GCM keys are never committed to Git or written to application logs |
+| P2-10 | Recovery codes are hashed, single-use and invalidated after consumption |
+| P2-11 | Invitation and reset tokens never appear in logs or unintended API responses |
+| P2-12 | All new dependencies and the password dataset have verified licences and vulnerability checks |
 
 ## User-added requirements (review round 1)
 UR-1 … UR-6 are tracked as requirements in [TRACEABILITY.md](TRACEABILITY.md) § "User-added requirements":

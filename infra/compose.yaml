@@ -106,6 +106,14 @@ services:
   api:
     <<: *backend
     command: ["api"]
+    environment:
+      <<: *backend-env
+      # Identity keys and the platform role reach the api process only (P2-6, P2-9).
+      IOTN_DATA_KEY: ${IOTN_DATA_KEY:?run 'iotnexus dev init-secrets --add-missing'}
+      IOTN_SESSION_KEY: ${IOTN_SESSION_KEY:?run 'iotnexus dev init-secrets --add-missing'}
+      IOTN_DB_PLATFORM_PASSWORD: ${IOTN_DB_PLATFORM_PASSWORD:?missing}
+      IOTN_REQUIRE_ADMIN_MFA: ${IOTN_REQUIRE_ADMIN_MFA:-true}
+      IOTN_TRUSTED_PROXY_CIDRS: ${IOTN_TRUSTED_PROXY_CIDRS:-}
     ports: ["127.0.0.1:${IOTN_HOST_API_PORT:-18000}:8000"]
 
   ingest:

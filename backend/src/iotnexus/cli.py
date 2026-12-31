@@ -20,6 +20,8 @@ def _serve(role: str, settings: Settings) -> None:
 
     from iotnexus.api.app import create_app
 
+    if role == "api":
+        settings.validate_for_api()  # fails closed before serving (C-6.1, P2-9)
     start_http_server(settings.metrics_port)  # internal port only; never published (ARCHITECTURE §9)
     # Raw access logs are off: paths can carry tokens. The app logs route templates instead.
     uvicorn.run(
@@ -52,6 +54,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     init = dev.add_parser("init-secrets", help="create .env from .env.example with random secrets")
     init.add_argument("--example", type=Path, default=Path(".env.example"))
     init.add_argument("--target", type=Path, default=Path(".env"))
+    init.add_argument(
+        "--add-missing",
+        action="store_true",
+        help="append keys missing from an existing .env; never changes others",
+    )
     ops = sub.add_parser("ops", help="operations").add_subparsers(dest="ops_cmd", required=True)
     ret = ops.add_parser("retention-set", help="change a hypertable retention policy (C-12.8)")
     ret.add_argument("hypertable")
@@ -62,8 +69,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "dev":
-        from iotnexus.dev.secrets import init_secrets
+        from iotnexus.dev.secrets import add_missing_secrets, init_secrets
 
+        if args.add_missing:
+            added = add_missing_secrets(args.example, args.target)
+            print(
+                f"added {len(added)} keys to {args.target}: {', '.join(added) or 'none'} (values not shown)"
+            )
+            return 0
         try:
             count = init_secrets(args.example, args.target)
         except FileExistsError:

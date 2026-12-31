@@ -50,6 +50,8 @@ From the repository root:
 ```sh
 # 1. Create a local .env with random secrets (LOCAL ONLY; .env is git-ignored; values are never printed)
 uv run --project backend iotnexus dev init-secrets
+#    Already have a .env from an earlier version? Add the new keys without changing existing ones:
+#    uv run --project backend iotnexus dev init-secrets --add-missing
 
 # 2. Start the stack (all ports bind to 127.0.0.1)
 docker compose -f infra/compose.yaml --env-file .env up -d --build --wait

@@ -42,11 +42,13 @@ Rules:
 - Secrets in the local stack:
   - DB role passwords (`iotn_owner`, `iotn_app`, `iotn_platform`);
   - broker internal client passwords (`iotn-ingest`, `iotn-admin`);
-  - `IOTN_DATA_KEY` (32-byte AES key);
-  - the session cookie signing context.
+  - `IOTN_DATA_KEY` (base64url 256-bit key: AES-256-GCM for TOTP seeds, HMAC key for recovery codes);
+  - `IOTN_SESSION_KEY` (base64url 256-bit key binding CSRF tokens to sessions; must differ from the data key).
 
-  A helper `iotnexus dev init-secrets` generates them into `.env` with random values. No secret is ever invented in chat or docs (CLAUDE.md).
-- Startup checks: in `IOTN_ENV=prod`, refuse plain MQTT, non-TLS `IOTN_PUBLIC_URL`, wildcard origins, debug mode and default-looking keys.
+  A helper `iotnexus dev init-secrets` generates them into `.env` with random values. For an existing `.env`, `iotnexus dev init-secrets --add-missing` appends new keys without touching existing values. No secret is ever invented in chat or docs (CLAUDE.md).
+- **Phase 2 confinement (P2-6, P2-9):** only the `api` service receives `IOTN_DATA_KEY`, `IOTN_SESSION_KEY` and `IOTN_DB_PLATFORM_PASSWORD`. In code, the platform password is read only by `iotnexus.ops.platform.db` (import-linter contract); the general `Settings` object never holds it. Keys are `SecretStr` and never logged.
+- Other Phase 2 settings: `IOTN_REQUIRE_ADMIN_MFA` (default true), `IOTN_TRUSTED_PROXY_CIDRS` (forwarded-for headers are trusted only from these networks; empty by default), `IOTN_PUBLIC_ORIGIN` (Origin allowlist for unsafe methods), `IOTN_SMTP_HOST/PORT/TIMEOUT_S`, `IOTN_MAIL_FROM`.
+- Startup checks (api role, implemented in Phase 2): missing, malformed, low-entropy or identical keys stop the process; in `IOTN_ENV=prod` it also refuses `IOTN_REQUIRE_ADMIN_MFA=false` and a non-https `IOTN_PUBLIC_ORIGIN`. Planned for later phases: refuse plain MQTT, non-TLS `IOTN_PUBLIC_URL`, wildcard origins, debug mode and default-looking keys.
 
 ## 4. Migrations
 - Alembic, run by the `migrate` one-shot or `iotnexus db upgrade`. `/readyz` fails if the DB is not at head.

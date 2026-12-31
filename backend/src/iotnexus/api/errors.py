@@ -7,6 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from iotnexus.errors import DomainError
+
 HTTP_CODES = {
     400: ("bad_request", "The request is invalid."),
     401: ("not_authenticated", "Authentication is required."),
@@ -48,3 +50,10 @@ def install_error_handlers(app: FastAPI) -> None:
         return error_response(
             422, "validation_failed", "The request failed validation.", _request_id(request), details
         )
+
+    @app.exception_handler(DomainError)
+    async def domain_error(request: Request, exc: DomainError) -> JSONResponse:
+        response = error_response(exc.status, exc.code, exc.text, _request_id(request))
+        if exc.retry_after_s is not None:
+            response.headers["Retry-After"] = str(max(1, exc.retry_after_s))
+        return response
