@@ -69,11 +69,16 @@ def test_versions_and_extensions_match_lock(owner_engine: Engine, migrated: None
 
 
 def test_role_attributes(owner_engine: Engine) -> None:
-    query = text("SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname LIKE 'iotn_%'")
+    query = text(
+        "SELECT rolname, rolsuper, rolbypassrls, rolcanlogin, rolcreaterole FROM pg_roles "
+        "WHERE rolname LIKE 'iotn_%'"
+    )
     with owner_engine.connect() as c:
         roles = {r.rolname: r for r in c.execute(query)}
-    assert set(roles) == {"iotn_owner", "iotn_app", "iotn_platform"}
-    assert not any(r.rolsuper for r in roles.values())
+    assert set(roles) == {"iotn_owner", "iotn_app", "iotn_platform", "iotn_definer"}
+    assert not any(r.rolsuper or r.rolcreaterole for r in roles.values())
+    # D-27: the definer-function owner bypasses RLS but can never log in.
+    assert roles["iotn_definer"].rolbypassrls and not roles["iotn_definer"].rolcanlogin
     assert not roles["iotn_app"].rolbypassrls
     assert not roles["iotn_owner"].rolbypassrls
     assert roles["iotn_platform"].rolbypassrls
@@ -82,7 +87,6 @@ def test_role_attributes(owner_engine: Engine) -> None:
 def test_rls_harness_detects_unprotected_table_and_accepts_protected_one(
     owner_engine: Engine, app_engine: Engine, migrated: None
 ) -> None:
-    # The real schema has no tenant tables yet, so the catalogue check alone would pass vacuously.
     # A probe table proves the harness catches a missing policy and that FORCE RLS denies by default.
     org_a, org_b = uuid.uuid4(), uuid.uuid4()
     with owner_engine.begin() as c:
@@ -108,7 +112,7 @@ def test_rls_harness_detects_unprotected_table_and_accepts_protected_one(
             )
         with owner_engine.connect() as c:
             assert find_rls_violations(c) == []
-            assert tenant_tables(c) == ["rls_probe"]
+            assert "rls_probe" in tenant_tables(c)
         with app_engine.connect() as c:
             assert tables_visible_without_context(c, ["rls_probe"]) == []
         with app_engine.begin() as c:

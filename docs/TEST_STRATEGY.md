@@ -76,6 +76,11 @@ Ids are stable; [TRACEABILITY.md](TRACEABILITY.md) maps them to requirements.
   - no role-name comparison exists outside `orgs/policy.py` (AST lint);
   - the escalation rules are evaluated on permission sets.
 
+- T-IAM-018 (Phase 2, F-6/P2-6/P2-7): grants catalogue: the platform role cannot read credential tables, password hashes or invitation token hashes; the app role cannot UPDATE, DELETE or TRUNCATE the audit log, nor set `is_platform_admin` or account status.
+- T-IAM-019 (Phase 2, D-27/P2-4): every `SECURITY DEFINER` function has a fixed `search_path`, no PUBLIC `EXECUTE`, is owned by the NOLOGIN `iotn_definer` role, and returns only the caller-relevant rows.
+- T-IAM-020 (Phase 2): successful verifications (login, MFA, re-auth, invitation, password reset) refund the per-IP attempt, so many users behind one IP are never locked by good attempts, while failures still accumulate.
+- T-IAM-021 (Phase 2, F-14/P2-11): the committed OpenAPI contract equals the generated one; no response schema exposes a secret field; no route takes a token as a path parameter.
+
 **Organisations**
 - T-ORG-001: view.
 - T-ORG-002: update permission.

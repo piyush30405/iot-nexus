@@ -12,6 +12,9 @@ dependencies = [
     "alembic>=1.17",
     "structlog>=25.4",
     "prometheus-client>=0.23",
+    "argon2-cffi>=25.1,<26",  # Argon2id (ADR-0006, D-32); MIT
+    "cryptography>=51.0.1,<52",  # AES-GCM (C-6.1, D-32); Apache-2.0 OR BSD-3-Clause
+    "segno>=1.6.6,<2",  # TOTP enrolment QR as SVG, no deps (D-32); BSD-3-Clause
 ]
 
 [project.scripts]
@@ -60,12 +63,47 @@ root_package = "iotnexus"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Layers: entrypoints -> transport -> ops -> db (ADR-0001)"
+name = "Layers: entrypoints -> transport -> ops -> orgs -> identity -> audit -> db (ADR-0001)"
 type = "layers"
-layers = ["iotnexus.cli", "iotnexus.api", "iotnexus.ops", "iotnexus.db"]
+layers = [
+    "iotnexus.cli",
+    "iotnexus.api",
+    "iotnexus.ops",
+    "iotnexus.orgs",
+    "iotnexus.identity",
+    "iotnexus.audit",
+    "iotnexus.db",
+]
 
 [[tool.importlinter.contracts]]
 name = "Persistence layer is transport-free"
 type = "forbidden"
 source_modules = ["iotnexus.db"]
 forbidden_modules = ["fastapi", "starlette", "uvicorn"]
+
+[[tool.importlinter.contracts]]
+# P2-6 / ADR-0005: the BYPASSRLS engine and credentials are reachable only from iotnexus.ops.platform.
+name = "Platform DB access is confined to ops.platform"
+type = "forbidden"
+source_modules = ["iotnexus.api", "iotnexus.db", "iotnexus.dev", "iotnexus.identity", "iotnexus.orgs", "iotnexus.audit", "iotnexus.ops.health", "iotnexus.ops.retention", "iotnexus.ops.disk_guard", "iotnexus.ops.vuln_gate"]
+forbidden_modules = ["iotnexus.ops.platform.db", "iotnexus.ops.platform.wiring"]
+# The one permitted edge: the app factory builds the platform service (engine created lazily, platform
+# routes only). Every other api module importing the wiring or the engine breaks this contract.
+ignored_imports = ["iotnexus.api.app -> iotnexus.ops.platform.wiring"]
+
+[[tool.importlinter.contracts]]
+# P2-6: ordinary request handlers cannot import any platform code; only api.routes.platform and the app
+# factory (via the wiring edge above) touch iotnexus.ops.platform.
+name = "Ordinary request handlers never touch platform code"
+type = "forbidden"
+source_modules = [
+    "iotnexus.api.deps",
+    "iotnexus.api.tenancy",
+    "iotnexus.api.security",
+    "iotnexus.api.routes.auth",
+    "iotnexus.api.routes.mfa",
+    "iotnexus.api.routes.orgs",
+    "iotnexus.api.routes.invitations",
+    "iotnexus.api.routes.audit",
+]
+forbidden_modules = ["iotnexus.ops.platform"]

@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 // Vite proxy to the real backend /readyz. No mocks.
 test("the health page shows live readiness from the real backend", async ({ page }) => {
   const readyz = page.waitForResponse((r) => r.url().endsWith("/readyz"));
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/health$/);
+  // Since Phase 2, "/" leads to sign-in or the user's org; the health page stays public at /health.
+  await page.goto("/health");
   const response = await readyz;
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({ status: "ready", role: "api" });

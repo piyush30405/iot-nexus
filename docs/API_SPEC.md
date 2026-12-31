@@ -27,8 +27,8 @@ Codes are stable and documented. Messages are human text and never contain stack
 | HTTP | code(s) |
 |---|---|
 | 400 | `bad_request` |
-| 401 | `not_authenticated`, `session_expired` |
-| 403 | `permission_denied` (resource exists in your tenant, role insufficient), `csrf_failed`, `origin_not_allowed` |
+| 401 | `not_authenticated`, `session_expired`, `invalid_credentials` (one message for unknown, wrong and deactivated accounts) |
+| 403 | `permission_denied` (resource exists in your tenant, role insufficient), `csrf_failed`, `origin_not_allowed`, `mfa_required`, `mfa_enrollment_required`, `reauth_required`, `org_suspended` |
 | 404 | `resource_not_found` (also for other tenants' resources, FR-IAM-006) |
 | 409 | `conflict`, `duplicate_external_id`, `invalid_state_transition`, `last_admin` |
 | 412 | `version_mismatch` |
@@ -46,9 +46,19 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | POST | `/auth/login` | public (throttled) | sets session + CSRF cookies |
 | POST | `/auth/logout` | session | deletes session |
 | GET | `/auth/session` | session | user, memberships (org id, name, role), CSRF token |
-| POST | `/auth/password` | session | change own password; revokes other sessions |
-| GET | `/invitations/{token}` | public (throttled) | org name + role preview; no tenant data |
-| POST | `/invitations/{token}/accept` | public (throttled) | create/join; single use |
+| POST | `/auth/password` | session, MFA complete, recent re-auth (D-31) | change own password; revokes other sessions; rotates this one |
+| POST | `/auth/password-reset` | public (throttled per token and IP) | body `{token, new_password}`; completes a one-time link issued by the platform CLI (D-30); single use; revokes every session |
+| POST | `/auth/reauth` | session, MFA complete | password, plus `totp_code` when MFA is enabled; valid 10 min (D-31) |
+| GET | `/auth/mfa` | session (MFA may be pending) | `required`, `enrolled`, `verified`, `pending`, `recovery_codes_remaining` |
+| POST | `/auth/mfa/totp/enroll` | session (MFA may be pending) | starts (re-)enrolment; returns secret, otpauth URI and QR SVG once (`no-store`). Proof: `enrollment_token` for a first enrolment of an MFA-required user (D-29); recent re-auth for voluntary enrolment; MFA-verified session + recent password-and-TOTP re-auth to replace |
+| POST | `/auth/mfa/totp/confirm` | session (MFA may be pending) | `code` (+ `enrollment_token` when required); activates the factor, returns 10 recovery codes once, rotates the session, revokes other sessions |
+| POST | `/auth/mfa/verify` | session (MFA pending) | `code` or `recovery_code`; throttled; replay-safe; rotates the session |
+| POST | `/auth/mfa/recovery-codes` | session, MFA complete, recent re-auth | regenerates the 10 codes (old ones invalid) |
+| DELETE | `/auth/mfa` | session, MFA complete, recent re-auth | users who are not MFA-required only; admins can replace, never disable |
+| POST | `/invitations/preview` | public (throttled per token and IP) | body `{token}`; org name, role, `account_exists`; no tenant data; 404 for every invalid case |
+| POST | `/invitations/accept` | public (throttled); existing accounts must be signed in as the invited e-mail | body `{token, display_name?, password?}`; creates the account (and signs in) or joins; single use; admin roles get a single-use `enrollment_token` (D-29) |
+
+**Invitation tokens travel only in request bodies (Phase 2 refinement of the proposed `/invitations/{token}` paths).** That keeps them out of URL paths and therefore out of every access log, including proxies (P2-11). E-mailed links carry the token in the URL fragment (`/invite#token=…`), which browsers never send to servers.
 
 ### Organisation and members
 | Method | Path | Permission |
@@ -57,6 +67,7 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | GET | `/orgs/{org_id}/members` | `member.read` |
 | PATCH | `/orgs/{org_id}/members/{membership_id}` (role, status) | `member.update_role` / `member.deactivate` |
 | GET / POST | `/orgs/{org_id}/invitations` | `member.invite` |
+| POST | `/orgs/{org_id}/invitations/{id}/resend` (new token and 72 h window; old link stops working; A-1) | `member.invite` |
 | DELETE | `/orgs/{org_id}/invitations/{id}` | `invitation.revoke` |
 
 ### Devices
@@ -104,7 +115,11 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | PATCH | `/platform/orgs/{org_id}` (status) |
 | POST | `/platform/orgs/{org_id}/admin-invitations` |
 | GET | `/platform/health` (component readiness, outbox/ingest summary) |
-| POST | `/platform/outbox/{job_id}/requeue` |
+| POST | `/platform/outbox/{job_id}/requeue` (Phase 4, with the outbox) |
+
+Platform routes need an MFA-verified session of a user with `is_platform_admin` (set only by the CLI). `PATCH /platform/orgs/{org_id}` takes `If-Match`. Responses carry org metadata and member counts only (D-8).
+
+**Platform CLI (D-30, runs as `iotn_owner`):** `iotnexus admin create-platform-admin`, `reset-password` (e-mails a 30-minute one-time link; the link is invalidated if delivery fails, never printed), `reset-mfa` (removes the factor; MFA-required users get a new enrolment link), `deactivate-user`, `reactivate-user`. Every command is audited and revokes all of the user's sessions.
 
 ### Operational (not under `/api/v1`; internal ports for metrics)
 `GET /healthz`, `GET /readyz` on every process; `GET /metrics` on an internal port.
