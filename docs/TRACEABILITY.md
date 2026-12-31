@@ -2,6 +2,7 @@
 
 - **As of:** Phase 0 (2026-12-30). **No requirement is implemented or verified yet.** Status values: `Designed` (design + planned tests exist) → `Implemented` → `Verified` (test evidence recorded: commit SHA + CI run) · `Deferred` (approved exception) · `Blocked` (dependency).
 - **Phase 1 update (2026-12-30):** `Implemented (local evidence)` means the code exists and its tests passed locally on 2026-12-30 (commands and results in PHASE_1_REPORT.md). It is not yet `Verified`, because nothing is committed and no CI run exists.
+- **CI update (2026-12-31):** Phase 1 is committed and merged into `main` (merge commit `4d67d8b`). Its tests ran green in GitHub Actions on `0e2d055` (run 52841624183; PHASE_1_REPORT §13). Rows keep their `Implemented` labels until each requirement's evidence is reviewed and promoted to `Verified`.
 - Modules refer to `backend/src/iotnexus/<module>` and `frontend/src/features/<area>` (ENGINEERING_STANDARDS §1). Tests refer to [TEST_STRATEGY.md](TEST_STRATEGY.md) §4.
 
 ## Functional requirements
@@ -86,8 +87,8 @@
 | NFR-UX-001 | ENG_STANDARDS §3 | T-NFR-UX-001/002 | 5→7 | Partial: jsx-a11y lint (strict) in CI; axe check on the health page; landmarks and skip link (Phase 1 shell). Keyboard-only E2E and full WCAG review in Phases 5–7 |
 | NFR-UX-002 | ENG_STANDARDS §3 | T-NFR-UX-003 | 5→7 | Partial: shared `DataState` (loading, error + retry, empty, stale, success) used by the health page; unit-tested. Other views later |
 | NFR-MAINT-001 | ADR-0001, API_SPEC, contracts/ | T-ENG-001, contract diff | 1 | Partial: module contracts enforced (T-ENG-001); OpenAPI/MQTT contract files later |
-| NFR-TEST-001 | TEST_STRATEGY | CI | 1→ | Partial: backend + frontend CI jobs written; all run green locally; first GitHub run pending push approval |
-| NFR-PORT-001 | DEPLOYMENT §2 | T-NFR-PORT-001 | 1 | Implemented (local evidence, Phase 1) (backend clean-setup check); frontend `npm ci` + build verified locally; GitHub CI run pending push |
+| NFR-TEST-001 | TEST_STRATEGY | CI | 1→ | Partial: backend + frontend CI jobs written and green locally and on GitHub Actions (run 52841624183 on `0e2d055`; all three required checks passed) |
+| NFR-PORT-001 | DEPLOYMENT §2 | T-NFR-PORT-001 | 1 | Implemented (local evidence, Phase 1) (backend clean-setup check); frontend `npm ci` + build verified locally and in GitHub CI (run 52841624183 on `0e2d055`) |
 
 ## User-added requirements and acceptance conditions (Phase 0 reviews, 2026-12-30)
 Source of truth for these ids: SRS §4.9.

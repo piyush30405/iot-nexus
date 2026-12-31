@@ -18,7 +18,7 @@ State at Phase 0 sign-off (2026-12-30): **Phase 0 closed.** Decision ids refer t
 | [0008](0008-alerting-and-notifications.md) | Alert evaluation and incident lifecycle | D-10, D-16 | **Accepted with conditions** (C-10.x; rev. 2 late path); D-16 **Accepted** |
 | [0009](0009-retention-and-aggregation.md) | Retention, compression, aggregation, workloads (rev. 4) | D-12 | **Accepted** (final, after MX-1) |
 | [0010](0010-deployment-and-observability.md) | Deployment target and observability | D-13 | **Accepted** |
-| [0011](0011-languages-and-toolchain.md) | Languages, frameworks and toolchain | D-19, D-20, D-21 | **Accepted** (D-19); D-20 user action incomplete, D-21 partial |
+| [0011](0011-languages-and-toolchain.md) | Languages, frameworks and toolchain | D-19, D-20, D-21 | **Accepted** (D-19); D-20 and D-21 user actions done (2026-12-31) |
 | [0012](0012-telemetry-identity-and-topics.md) | Telemetry identity, idempotency key, topic tenancy | D-17, D-18 | **Accepted** |
 | [0013](0013-notification-delivery.md) | Notification channels and delivery | D-11 | **Accepted with conditions** (C-11.x webhook controls) |
 | [0014](0014-authorization-model.md) | Authorization model: fixed roles, code-defined matrix | D-14 | **Accepted with conditions** (C-14.x) |
