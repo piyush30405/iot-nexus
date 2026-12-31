@@ -1,0 +1,12 @@
+# Pinned infrastructure versions (ADR-0004 C-4.1, C-4.4). Verified 2026-12-30; TimescaleDB 2.32.3 since 2026-12-31 (C-4.5 rehearsal).
+# T-OPS-007 asserts that the running versions equal these values.
+# Change only together with the upgrade procedure in docs/DEPLOYMENT_STRATEGY.md and an updated test run.
+postgres_image=timescale/timescaledb:2.32.3-pg18@sha256:4deb92527e98e7d694a5726f8a667d9ab40f04f8e38c3dc7f8c778f5cad430e9
+postgres_server_version=18.7
+timescaledb_version=2.32.3
+citext_version=1.8
+allowed_extensions=plpgsql,timescaledb,citext
+mosquitto_image=eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+mosquitto_version=2.1.4
+mailpit_image=axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+mailpit_version=1.35.1

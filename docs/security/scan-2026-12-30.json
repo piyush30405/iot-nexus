@@ -1,0 +1,1650 @@
+{
+ "scanner": "docker scout (critical,high)",
+ "scanned": "2026-12-30",
+ "findings": [
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-58187",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.9",
+   "epss": 0.00443,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Due to the design of the name constraint checking algorithm, the processing time of some inputs scale non-linearly with respect to the size "
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-58188",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.8",
+   "epss": 0.00417,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Validating certificate chains which contain DSA public keys can cause programs to panic, due to a interface cast that assumes they implement"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-61723",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.8",
+   "epss": 0.00722,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "The processing time for parsing some invalid inputs scales non-linearly with respect to the size of the input."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-61725",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.8",
+   "epss": 0.00707,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "The ParseAddress function constructs domain-literal address components through repeated string concatenation. When parsing large domain-lite"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-61726",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.12",
+   "epss": 0.02456,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "The net/url package does not set a limit on the number of query parameters in a query."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-61729",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.11",
+   "epss": 0.0049,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Within HostnameError.Error(), when constructing an error string, there is no limit to the number of hosts that will be printed out. Furtherm"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-7424",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "libxslt",
+   "version": "1.1.43-r4",
+   "fixed_version": "1.1.45-r0",
+   "epss": 0.01357,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/bin/xsltproc",
+    "/usr/lib/libexslt.so.0.8.24",
+    "/usr/lib/libxslt.so.1.1.43"
+   ],
+   "classification": "not-reachable",
+   "exposure": "only the pgxml contrib module and xsltproc use it; pgxml is not installed (extension allow-list: timescaledb, citext)",
+   "mitigation": "upgrade libxslt to 1.1.45-r0",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-111484",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00555,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-111878",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00795,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-111950",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00756,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-111951",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00818,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-111952",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.0049,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-111954",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00788,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-124334",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00975,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-124747",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "busybox",
+   "version": "1.37.0-r31",
+   "fixed_version": "1.38.0-r12",
+   "epss": 0.00358,
+   "locations": [
+    "/bin/busybox",
+    "/etc/busybox-paths.d/busybox",
+    "/etc/logrotate.d/acpid",
+    "/etc/network/if-up.d/dad",
+    "/etc/securetty",
+    "/etc/udhcpc/udhcpc.conf",
+    "/lib/apk/db/installed",
+    "/usr/bin/ssl_client",
+    "/usr/share/udhcpc/default.script"
+   ],
+   "classification": "not-reachable",
+   "exposure": "busybox applets run only in init scripts and healthchecks with no external input",
+   "mitigation": "upgrade busybox to ≥1.38.0-r12",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-125700",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00818,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-125701",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "curl",
+   "version": "8.23.0-r0",
+   "fixed_version": "8.24.0-r0",
+   "epss": 0.00691,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcurl.so.4.8.0"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libcurl is not linked by the PostgreSQL server or libpq; only the optional libpq-oauth module (OAuth client logins, not used) loads it",
+   "mitigation": "upgrade to curl 8.24.0-r0 via an upstream image rebuild",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-25679",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.8",
+   "epss": 0.00815,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "url.Parse insufficiently validated the host/authority component and accepted some invalid URLs."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-32280",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.9",
+   "epss": 0.00657,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "During chain building, the amount of work that is done is not correctly limited when a large number of intermediate certificates are passed "
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-32281",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.9",
+   "epss": 0.00379,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Validating certificate chains which use policies is unexpectedly inefficient when certificates in the chain contain a very large number of p"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-32283",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.9",
+   "epss": 0.00654,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "If one side of the TLS connection sends multiple key update messages post-handshake in a single record, the connection can deadlock, causing"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-33811",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.10",
+   "epss": 0.0091,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When using LookupCNAME with the cgo DNS resolver, a very long CNAME response can trigger a double-free of C memory and a crash."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-33814",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.10",
+   "epss": 0.02276,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When processing HTTP/2 SETTINGS frames, transport will enter an infinite loop of writing CONTINUATION frames if it receives a SETTINGS_MAX_F"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-33818",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.13",
+   "epss": 0.00568,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Enforce a recursion limit in Unmarshal to prevent stack exhaustion when parsing deeply-nested, recursive structures."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-39820",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.10",
+   "epss": 0.00815,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Well-crafted inputs reaching ParseAddress, ParseAddressList, and ParseDate were able to trigger excessive CPU exhaustion and memory allocati"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-39836",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.10",
+   "epss": 0.00658,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "The Dial and LookupPort functions panic on Windows when provided with an input containing a NUL (0)."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-42499",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.10",
+   "epss": 0.0083,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Pathological inputs could cause DoS through consumePhrase when parsing an email address according to RFC 5322."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-42504",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.11",
+   "epss": 0.0054,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Decoding a maliciously-crafted MIME header containing many invalid encoded-words can consume excessive CPU."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-56853",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.13",
+   "epss": 0.00568,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When a server is configured to support unencrypted HTTP/2, it reads a few bytes from each new connection to see if they contain the HTTP/2 c"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-56859",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.13",
+   "epss": 0.00568,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Previously, DecodeElement would reset the depth counter causing it to never fire; this could lead to stack exhaustion."
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-56862",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.13",
+   "epss": 0.00568,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Handshake messages, such as KeyUpdate, are always considered as state-advancing, regardless of whether a handshake has been completed or not"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-56866",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00604,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When http.Transport sends an HTTP/1 CONNECT request with a non-empty Request.Body, it writes the body directly to the connection without fra"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-78659",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00851,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When \"Trailer\" headers are sent by a client, the HTTP server internally uses the header values to populate the Request.Trailer map passed to"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-78660",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00523,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Historically, we have been rather lax about malformed framing-related headers in our HTTP/2 implementation, as they cannot interfere with HT"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-78667",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00663,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When parsing a Range header containing a large number of small ranges, FileServer(FS), ServeContent, and ServeFile(FS) can consume an excess"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-78669",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00817,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "A malicious HTTP/2 peer can cause excessive CPU consumption in the client or server by opening a large number of streams and then sending ma"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-94439",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00616,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "When an HTTP server handler sends a 2xx response to an HTTP/1 CONNECT request and returns without hijacking the connection, the server impro"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-94440",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00706,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Parsing a multipart form can bypass memory limits and read an arbitrarily long line into memory when the remaining limit at the start of a p"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97031",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00716,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Multiple ECH outer extension references are not permitted under RFC 9849; previously, a client could send a well-crafted packet that could t"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97032",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00651,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "HTTP/2 servers could end up crashing due to inadvertently modifying its HPACK encoder concurrently. This happens because the server modifies"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97044",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.12",
+   "epss": 0.01254,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption whil"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97044",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.27.4",
+   "fixed_version": "1.26.12",
+   "epss": 0.01254,
+   "locations": [
+    "/usr/local/bin/timescaledb-parallel-copy",
+    "/usr/local/bin/timescaledb-tune"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.27.4 stdlib in timescaledb-tune (runs once at first init, reads only local cgroup/sysfs values) and timescaledb-parallel-copy (never executed)",
+   "mitigation": "upstream rebuild; or remove both tools in a derived image after init",
+   "description": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption whil"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97047",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.12",
+   "epss": 0.01254,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "A malicious backend returning a very large number of trailers could cause excessive consumption in ReverseProxy, due to inefficient trailer "
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97047",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.27.4",
+   "fixed_version": "1.26.12",
+   "epss": 0.01254,
+   "locations": [
+    "/usr/local/bin/timescaledb-parallel-copy",
+    "/usr/local/bin/timescaledb-tune"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.27.4 stdlib in timescaledb-tune (runs once at first init, reads only local cgroup/sysfs values) and timescaledb-parallel-copy (never executed)",
+   "mitigation": "upstream rebuild; or remove both tools in a derived image after init",
+   "description": "A malicious backend returning a very large number of trailers could cause excessive consumption in ReverseProxy, due to inefficient trailer "
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97048",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.12",
+   "epss": 0.01142,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "A maliciously-crafted Content-Type or Content-Disposition header could cause excessive allocations in parsing, by including large numbers of"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97048",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.27.4",
+   "fixed_version": "1.26.12",
+   "epss": 0.01142,
+   "locations": [
+    "/usr/local/bin/timescaledb-parallel-copy",
+    "/usr/local/bin/timescaledb-tune"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.27.4 stdlib in timescaledb-tune (runs once at first init, reads only local cgroup/sysfs values) and timescaledb-parallel-copy (never executed)",
+   "mitigation": "upstream rebuild; or remove both tools in a derived image after init",
+   "description": "A maliciously-crafted Content-Type or Content-Disposition header could cause excessive allocations in parsing, by including large numbers of"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-97050",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "stdlib",
+   "version": "1.27.4",
+   "fixed_version": "1.27.5",
+   "epss": 0.01142,
+   "locations": [
+    "/usr/local/bin/timescaledb-parallel-copy",
+    "/usr/local/bin/timescaledb-tune"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.27.4 stdlib in timescaledb-tune (runs once at first init, reads only local cgroup/sysfs values) and timescaledb-parallel-copy (never executed)",
+   "mitigation": "upstream rebuild; or remove both tools in a derived image after init",
+   "description": "When using the ReportErrorsWithLegacySemantics(true) option (always set by encoding/json, off by default in encoding/json/v2), a malicious i"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-39822",
+   "severity": "HIGH",
+   "cvss": "7.8",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.12",
+   "epss": 0.00224,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "On Unix systems, opening a file in an os.Root improperly follows symlinks to locations outside of the Root when the final path component of "
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-86140",
+   "severity": "HIGH",
+   "cvss": "8.0",
+   "package": "libxml2",
+   "version": "2.13.9-r2",
+   "fixed_version": "2.13.9-r4",
+   "epss": 0.00157,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libxml2.so.2.13.9"
+   ],
+   "classification": "reachable-post-auth-localhost-only",
+   "exposure": "the PostgreSQL server links libxml2 for XML functions; reachable only by authenticated DB users (our service roles) calling xml functions with crafted input",
+   "mitigation": "upgrade libxml2 to 2.13.9-r4; the app never uses SQL XML functions",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-107891",
+   "severity": "HIGH",
+   "cvss": "8.1",
+   "package": "musl",
+   "version": "1.2.6-r3",
+   "fixed_version": "1.2.6-r6",
+   "epss": 0.00549,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/lib/ld-musl-x86_64.so.1",
+    "/sbin/ldconfig",
+    "/usr/bin/getconf",
+    "/usr/bin/getent",
+    "/usr/bin/iconv",
+    "/usr/bin/ldd"
+   ],
+   "classification": "potentially-reachable-localhost-only",
+   "exposure": "musl is the C library of every process in the image; affected function not identified from scanner data, so treated as reachable",
+   "mitigation": "upgrade musl to 1.2.6-r6",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-144713",
+   "severity": "HIGH",
+   "cvss": "8.2",
+   "package": "krb5",
+   "version": "1.22.3-r0",
+   "fixed_version": "1.22.4-r0",
+   "epss": 0.00415,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/krb5/plugins/kdb/db2.so",
+    "/usr/lib/krb5/plugins/preauth/otp.so",
+    "/usr/lib/krb5/plugins/preauth/spake.so",
+    "/usr/lib/krb5/plugins/preauth/test.so",
+    "/usr/lib/krb5/plugins/tls/k5tls.so",
+    "/usr/lib/libgssapi_krb5.so.2.2",
+    "/usr/lib/libgssrpc.so.4.2",
+    "/usr/lib/libk5crypto.so.3.1",
+    "/usr/lib/libkadm5clnt_mit.so.12.0",
+    "/usr/lib/libkadm5srv_mit.so.12.0",
+    "/usr/lib/libkdb5.so.10.0",
+    "/usr/lib/libkrad.so.0.0",
+    "/usr/lib/libkrb5.so.3.3",
+    "/usr/lib/libkrb5support.so.0.1"
+   ],
+   "classification": "reachable-pre-auth-localhost-only",
+   "exposure": "the PostgreSQL server links GSSAPI/krb5. GSS negotiation can be triggered by any client that can open the DB port before authentication (no keytab and no gss lines in pg_hba, but the negotiation code runs). Port bound to 127.0.0.1 only",
+   "mitigation": "upgrade krb5 to ≥1.22.5-r0 (upstream rebuild or derived image). Required before any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-137717",
+   "severity": "HIGH",
+   "cvss": "8.6",
+   "package": "krb5",
+   "version": "1.22.3-r0",
+   "fixed_version": "1.22.4-r0",
+   "epss": 0.00776,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/krb5/plugins/kdb/db2.so",
+    "/usr/lib/krb5/plugins/preauth/otp.so",
+    "/usr/lib/krb5/plugins/preauth/spake.so",
+    "/usr/lib/krb5/plugins/preauth/test.so",
+    "/usr/lib/krb5/plugins/tls/k5tls.so",
+    "/usr/lib/libgssapi_krb5.so.2.2",
+    "/usr/lib/libgssrpc.so.4.2",
+    "/usr/lib/libk5crypto.so.3.1",
+    "/usr/lib/libkadm5clnt_mit.so.12.0",
+    "/usr/lib/libkadm5srv_mit.so.12.0",
+    "/usr/lib/libkdb5.so.10.0",
+    "/usr/lib/libkrad.so.0.0",
+    "/usr/lib/libkrb5.so.3.3",
+    "/usr/lib/libkrb5support.so.0.1"
+   ],
+   "classification": "reachable-pre-auth-localhost-only",
+   "exposure": "the PostgreSQL server links GSSAPI/krb5. GSS negotiation can be triggered by any client that can open the DB port before authentication (no keytab and no gss lines in pg_hba, but the negotiation code runs). Port bound to 127.0.0.1 only",
+   "mitigation": "upgrade krb5 to ≥1.22.5-r0 (upstream rebuild or derived image). Required before any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-144714",
+   "severity": "HIGH",
+   "cvss": "8.6",
+   "package": "krb5",
+   "version": "1.22.3-r0",
+   "fixed_version": "1.22.4-r0",
+   "epss": 0.00743,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/krb5/plugins/kdb/db2.so",
+    "/usr/lib/krb5/plugins/preauth/otp.so",
+    "/usr/lib/krb5/plugins/preauth/spake.so",
+    "/usr/lib/krb5/plugins/preauth/test.so",
+    "/usr/lib/krb5/plugins/tls/k5tls.so",
+    "/usr/lib/libgssapi_krb5.so.2.2",
+    "/usr/lib/libgssrpc.so.4.2",
+    "/usr/lib/libk5crypto.so.3.1",
+    "/usr/lib/libkadm5clnt_mit.so.12.0",
+    "/usr/lib/libkadm5srv_mit.so.12.0",
+    "/usr/lib/libkdb5.so.10.0",
+    "/usr/lib/libkrad.so.0.0",
+    "/usr/lib/libkrb5.so.3.3",
+    "/usr/lib/libkrb5support.so.0.1"
+   ],
+   "classification": "reachable-pre-auth-localhost-only",
+   "exposure": "the PostgreSQL server links GSSAPI/krb5. GSS negotiation can be triggered by any client that can open the DB port before authentication (no keytab and no gss lines in pg_hba, but the negotiation code runs). Port bound to 127.0.0.1 only",
+   "mitigation": "upgrade krb5 to ≥1.22.5-r0 (upstream rebuild or derived image). Required before any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-140044",
+   "severity": "HIGH",
+   "cvss": "8.7",
+   "package": "busybox",
+   "version": "1.37.0-r31",
+   "fixed_version": "1.38.0-r9",
+   "epss": 0.00726,
+   "locations": [
+    "/bin/busybox",
+    "/etc/busybox-paths.d/busybox",
+    "/etc/logrotate.d/acpid",
+    "/etc/network/if-up.d/dad",
+    "/etc/securetty",
+    "/etc/udhcpc/udhcpc.conf",
+    "/lib/apk/db/installed",
+    "/usr/bin/ssl_client",
+    "/usr/share/udhcpc/default.script"
+   ],
+   "classification": "not-reachable",
+   "exposure": "busybox applets run only in init scripts and healthchecks with no external input",
+   "mitigation": "upgrade busybox to ≥1.38.0-r12",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-78663",
+   "severity": "CRITICAL",
+   "cvss": "9.1",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00827,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "The HTTP/2 server can refund connection-level flow control twice for the same data: Once when a client resets a stream (refunding data for a"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-39821",
+   "severity": "CRITICAL",
+   "cvss": "9.6",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.25.13",
+   "epss": 0.01903,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "The ToASCII and ToUnicode functions incorrectly accept Punycode-encoded labels that decode to an ASCII-only label. For example, ToUnicode(\"x"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-56857",
+   "severity": "CRITICAL",
+   "cvss": "9.8",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.26.9",
+   "epss": 0.00533,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "On Windows, when the target of Root.Mkdir or Root.MkdirAll is a junction pointing to an empty location, the operation can create a directory"
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2026-155441",
+   "severity": "CRITICAL",
+   "cvss": "9.9",
+   "package": "krb5",
+   "version": "1.22.3-r0",
+   "fixed_version": "1.22.5-r0",
+   "epss": 0.00989,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/krb5/plugins/kdb/db2.so",
+    "/usr/lib/krb5/plugins/preauth/otp.so",
+    "/usr/lib/krb5/plugins/preauth/spake.so",
+    "/usr/lib/krb5/plugins/preauth/test.so",
+    "/usr/lib/krb5/plugins/tls/k5tls.so",
+    "/usr/lib/libgssapi_krb5.so.2.2",
+    "/usr/lib/libgssrpc.so.4.2",
+    "/usr/lib/libk5crypto.so.3.1",
+    "/usr/lib/libkadm5clnt_mit.so.12.0",
+    "/usr/lib/libkadm5srv_mit.so.12.0",
+    "/usr/lib/libkdb5.so.10.0",
+    "/usr/lib/libkrad.so.0.0",
+    "/usr/lib/libkrb5.so.3.3",
+    "/usr/lib/libkrb5support.so.0.1"
+   ],
+   "classification": "reachable-pre-auth-localhost-only",
+   "exposure": "the PostgreSQL server links GSSAPI/krb5. GSS negotiation can be triggered by any client that can open the DB port before authentication (no keytab and no gss lines in pg_hba, but the negotiation code runs). Port bound to 127.0.0.1 only",
+   "mitigation": "upgrade krb5 to ≥1.22.5-r0 (upstream rebuild or derived image). Required before any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "timescaledb",
+   "cve": "CVE-2025-68121",
+   "severity": "CRITICAL",
+   "cvss": "10.0",
+   "package": "stdlib",
+   "version": "1.24.6",
+   "fixed_version": "1.24.13",
+   "epss": 0.00902,
+   "locations": [
+    "/usr/local/bin/gosu"
+   ],
+   "classification": "not-reachable",
+   "exposure": "Go 1.24.6 stdlib compiled into /usr/local/bin/gosu, which runs once at container start to drop root and processes no network, TLS, HTTP, URL, MIME, XML or JSON input (several CVEs are Windows-only)",
+   "mitigation": "upstream rebuild of gosu with a current Go; or run the container as uid 70 so gosu is never executed",
+   "description": "During session resumption in crypto/tls, if the underlying Config has its ClientCAs or RootCAs fields mutated between the initial handshake "
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-107494",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.10-r0",
+   "epss": 0.00499,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-107496",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.9-r1",
+   "epss": 0.00399,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-121482",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.10-r0",
+   "epss": 0.00319,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-124709",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.9-r2",
+   "epss": 0.00518,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-124747",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "busybox",
+   "version": "1.37.0-r31",
+   "fixed_version": "1.38.0-r12",
+   "epss": 0.00358,
+   "locations": [
+    "/bin/busybox",
+    "/etc/busybox-paths.d/busybox",
+    "/etc/logrotate.d/acpid",
+    "/etc/network/if-up.d/dad",
+    "/etc/securetty",
+    "/etc/udhcpc/udhcpc.conf",
+    "/lib/apk/db/installed",
+    "/usr/bin/ssl_client",
+    "/usr/share/udhcpc/default.script"
+   ],
+   "classification": "not-reachable",
+   "exposure": "applets used only by the init script and healthcheck, with no external input",
+   "mitigation": "upgrade busybox to ≥1.38.0-r12",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-84786",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.10-r0",
+   "epss": 0.00319,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-88823",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.9-r1",
+   "epss": 0.0034,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-95692",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.9-r1",
+   "epss": 0.00449,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-107493",
+   "severity": "HIGH",
+   "cvss": "7.7",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.9-r2",
+   "epss": 0.0015,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-107891",
+   "severity": "HIGH",
+   "cvss": "8.1",
+   "package": "musl",
+   "version": "1.2.6-r3",
+   "fixed_version": "1.2.6-r6",
+   "epss": 0.00549,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/lib/ld-musl-x86_64.so.1",
+    "/sbin/ldconfig",
+    "/usr/bin/getconf",
+    "/usr/bin/getent",
+    "/usr/bin/iconv",
+    "/usr/bin/ldd"
+   ],
+   "classification": "potentially-reachable-localhost-only",
+   "exposure": "C library of the broker; affected function not identified, so treated as reachable",
+   "mitigation": "upgrade musl to 1.2.6-r6",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-95691",
+   "severity": "HIGH",
+   "cvss": "8.1",
+   "package": "openssl",
+   "version": "3.5.9-r0",
+   "fixed_version": "3.5.9-r1",
+   "epss": 0.0029,
+   "locations": [
+    "/etc/ssl/ct_log_list.cnf",
+    "/etc/ssl/ct_log_list.cnf.dist",
+    "/etc/ssl/openssl.cnf",
+    "/etc/ssl/openssl.cnf.dist",
+    "/lib/apk/db/installed",
+    "/usr/lib/engines-3/afalg.so",
+    "/usr/lib/engines-3/capi.so",
+    "/usr/lib/engines-3/loader_attic.so",
+    "/usr/lib/engines-3/padlock.so",
+    "/usr/lib/libcrypto.so.3",
+    "/usr/lib/libssl.so.3",
+    "/usr/lib/ossl-modules/legacy.so"
+   ],
+   "classification": "reachable-pre-auth-localhost-only (non-TLS paths only)",
+   "exposure": "mosquitto links libssl/libcrypto. The local listener is plain MQTT, so TLS code paths are not reachable; libcrypto is used for credential hashing during CONNECT. TLS paths become reachable when the TLS listener is enabled (Phase 8)",
+   "mitigation": "upgrade openssl to ≥3.5.10-r0 before enabling TLS or any non-local deployment",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-67216",
+   "severity": "HIGH",
+   "cvss": "8.2",
+   "package": "cjson",
+   "version": "1.7.19-r1",
+   "fixed_version": "not fixed",
+   "epss": 0.00427,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcjson.so.1.7.19"
+   ],
+   "classification": "reachable-post-auth-admin-only",
+   "exposure": "cJSON parses Dynamic Security control messages, accepted only from the authenticated iotn-admin client, and the broker's own state file; it is also used by the HTTP API listener, which is disabled",
+   "mitigation": "no fix published in Alpine; keep the admin credential confined; devices get no $CONTROL access (Phase 3 ACLs)",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-119373",
+   "severity": "HIGH",
+   "cvss": "8.5",
+   "package": "sqlite",
+   "version": "3.53.4-r0",
+   "fixed_version": "3.54.1-r0",
+   "epss": 0.00315,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libsqlite3.so.3.53.4"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libsqlite3 is linked only by mosquitto_persist_sqlite.so, which is not loaded (classic persistence is used)",
+   "mitigation": "upgrade sqlite to ≥3.55.0-r1",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-119374",
+   "severity": "HIGH",
+   "cvss": "8.5",
+   "package": "sqlite",
+   "version": "3.53.4-r0",
+   "fixed_version": "3.54.1-r0",
+   "epss": 0.00342,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libsqlite3.so.3.53.4"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libsqlite3 is linked only by mosquitto_persist_sqlite.so, which is not loaded (classic persistence is used)",
+   "mitigation": "upgrade sqlite to ≥3.55.0-r1",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-119379",
+   "severity": "HIGH",
+   "cvss": "8.5",
+   "package": "sqlite",
+   "version": "3.53.4-r0",
+   "fixed_version": "3.54.1-r0",
+   "epss": 0.00274,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libsqlite3.so.3.53.4"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libsqlite3 is linked only by mosquitto_persist_sqlite.so, which is not loaded (classic persistence is used)",
+   "mitigation": "upgrade sqlite to ≥3.55.0-r1",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-119586",
+   "severity": "HIGH",
+   "cvss": "8.5",
+   "package": "sqlite",
+   "version": "3.53.4-r0",
+   "fixed_version": "3.55.0-r0",
+   "epss": 0.01577,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libsqlite3.so.3.53.4"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libsqlite3 is linked only by mosquitto_persist_sqlite.so, which is not loaded (classic persistence is used)",
+   "mitigation": "upgrade sqlite to ≥3.55.0-r1",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-154739",
+   "severity": "HIGH",
+   "cvss": "8.5",
+   "package": "sqlite",
+   "version": "3.53.4-r0",
+   "fixed_version": "3.55.0-r1",
+   "epss": 0.0037,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libsqlite3.so.3.53.4"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libsqlite3 is linked only by mosquitto_persist_sqlite.so, which is not loaded (classic persistence is used)",
+   "mitigation": "upgrade sqlite to ≥3.55.0-r1",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-154740",
+   "severity": "HIGH",
+   "cvss": "8.5",
+   "package": "sqlite",
+   "version": "3.53.4-r0",
+   "fixed_version": "3.55.0-r1",
+   "epss": 0.00547,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libsqlite3.so.3.53.4"
+   ],
+   "classification": "not-reachable",
+   "exposure": "libsqlite3 is linked only by mosquitto_persist_sqlite.so, which is not loaded (classic persistence is used)",
+   "mitigation": "upgrade sqlite to ≥3.55.0-r1",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-140044",
+   "severity": "HIGH",
+   "cvss": "8.7",
+   "package": "busybox",
+   "version": "1.37.0-r31",
+   "fixed_version": "1.38.0-r9",
+   "epss": 0.00726,
+   "locations": [
+    "/bin/busybox",
+    "/etc/busybox-paths.d/busybox",
+    "/etc/logrotate.d/acpid",
+    "/etc/network/if-up.d/dad",
+    "/etc/securetty",
+    "/etc/udhcpc/udhcpc.conf",
+    "/lib/apk/db/installed",
+    "/usr/bin/ssl_client",
+    "/usr/share/udhcpc/default.script"
+   ],
+   "classification": "not-reachable",
+   "exposure": "applets used only by the init script and healthcheck, with no external input",
+   "mitigation": "upgrade busybox to ≥1.38.0-r12",
+   "description": ""
+  },
+  {
+   "image": "mosquitto",
+   "cve": "CVE-2026-67215",
+   "severity": "HIGH",
+   "cvss": "8.7",
+   "package": "cjson",
+   "version": "1.7.19-r1",
+   "fixed_version": "not fixed",
+   "epss": 0.00463,
+   "locations": [
+    "/lib/apk/db/installed",
+    "/usr/lib/libcjson.so.1.7.19"
+   ],
+   "classification": "reachable-post-auth-admin-only",
+   "exposure": "cJSON parses Dynamic Security control messages, accepted only from the authenticated iotn-admin client, and the broker's own state file; it is also used by the HTTP API listener, which is disabled",
+   "mitigation": "no fix published in Alpine; keep the admin credential confined; devices get no $CONTROL access (Phase 3 ACLs)",
+   "description": ""
+  },
+  {
+   "image": "mailpit",
+   "cve": "CVE-2023-42821",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "gomarkdown/markdown",
+   "version": "0.0.0-20261210213449-dd9b72e27da7",
+   "fixed_version": "not fixed",
+   "epss": 0.01252,
+   "locations": [
+    "/mailpit"
+   ],
+   "classification": "reachable-localhost-only (dev tool)",
+   "exposure": "markdown rendering in the Mailpit UI/API; reachable only via 127.0.0.1 (UI 18025, SMTP 11025); Mailpit is a development-only mail sink and is never deployed",
+   "mitigation": "no fix published; Mailpit is excluded from any non-local deployment (dev-only image)",
+   "description": "The package `github.com/gomarkdown/markdown` is a Go library for parsing Markdown text and rendering as HTML. Prior to pseudoversion `0.0.0-"
+  },
+  {
+   "image": "backend",
+   "cve": "CVE-2026-148636",
+   "severity": "HIGH",
+   "cvss": "7.5",
+   "package": "perl",
+   "version": "5.40.1-6%2Bdeb13u1",
+   "fixed_version": "not fixed",
+   "epss": 0.01101,
+   "locations": [
+    "/usr/share/doc/perl-base/copyright",
+    "/var/lib/dpkg/info/perl-base.list",
+    "/var/lib/dpkg/info/perl-base.md5sums",
+    "/var/lib/dpkg/status"
+   ],
+   "classification": "not-reachable",
+   "exposure": "perl is never executed: the image runs only the Python entrypoint, with a read-only filesystem, all capabilities dropped and no shell scripts that call perl",
+   "mitigation": "no fixed Debian 13 package (fixed only in Debian unstable 5.44.0-4); removable by force-purging perl-base in the final stage (tested: 0C/0H, app works); pending user decision",
+   "description": "CPAN::Meta::YAML versions before 0.021 for Perl take quadratic time to load a value containing a long run of whitespace.  CPAN::Meta::YAML r"
+  },
+  {
+   "image": "backend",
+   "cve": "CVE-2026-151129",
+   "severity": "CRITICAL",
+   "cvss": "9.1",
+   "package": "perl",
+   "version": "5.40.1-6%2Bdeb13u1",
+   "fixed_version": "not fixed",
+   "epss": 0.00816,
+   "locations": [
+    "/usr/share/doc/perl-base/copyright",
+    "/var/lib/dpkg/info/perl-base.list",
+    "/var/lib/dpkg/info/perl-base.md5sums",
+    "/var/lib/dpkg/status"
+   ],
+   "classification": "not-reachable",
+   "exposure": "perl is never executed: the image runs only the Python entrypoint, with a read-only filesystem, all capabilities dropped and no shell scripts that call perl",
+   "mitigation": "no fixed Debian 13 package (fixed only in Debian unstable 5.44.0-4); removable by force-purging perl-base in the final stage (tested: 0C/0H, app works); pending user decision",
+   "description": "Module::Load versions from 0.22 before 0.40 for Perl allow files outside of @INC to be loaded via module names with repeated leading separat"
+  },
+  {
+   "image": "backend",
+   "cve": "CVE-2026-151128",
+   "severity": "CRITICAL",
+   "cvss": "9.8",
+   "package": "perl",
+   "version": "5.40.1-6%2Bdeb13u1",
+   "fixed_version": "not fixed",
+   "epss": 0.00746,
+   "locations": [
+    "/usr/share/doc/perl-base/copyright",
+    "/var/lib/dpkg/info/perl-base.list",
+    "/var/lib/dpkg/info/perl-base.md5sums",
+    "/var/lib/dpkg/status"
+   ],
+   "classification": "not-reachable",
+   "exposure": "perl is never executed: the image runs only the Python entrypoint, with a read-only filesystem, all capabilities dropped and no shell scripts that call perl",
+   "mitigation": "no fixed Debian 13 package (fixed only in Debian unstable 5.44.0-4); removable by force-purging perl-base in the final stage (tested: 0C/0H, app works); pending user decision",
+   "description": "Module::Load versions before 0.40 for Perl allow code injection through the package, module and import names passed to load_remote and autol"
+  }
+ ]
+}

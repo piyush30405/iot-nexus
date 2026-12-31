@@ -2,6 +2,15 @@
 
 **Status:** Candidate architecture for evaluation; not a final approved design.
 
+> **Phase 0 outcome (2026-12-30):** this document is kept unchanged as the historical input. The approved architecture is in `docs/ARCHITECTURE.md` and `docs/adr/`. Where the two differ, the ADRs govern:
+> - EMQX → **Mosquitto** (ADR-0002);
+> - Redpanda/Kafka → **PostgreSQL outbox** (ADR-0003);
+> - TimescaleDB adopted (ADR-0004);
+> - RLS adopted (ADR-0005);
+> - sessions instead of token-based auth (ADR-0006);
+> - **no Redis** (ADR-0015);
+> - the topic carries no organisation id (ADR-0012).
+
 ## 1. Architectural direction
 
 Begin with a modular application and separately scalable ingestion/background worker processes. Avoid premature microservices. Preserve clear boundaries so components can be separated later if measured scaling or ownership needs justify it.

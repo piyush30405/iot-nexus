@@ -19,13 +19,13 @@ The product should feel like a credible enterprise IoT operations console: infor
 7. Analytics and exports.
 8. Organization members and roles.
 9. Audit log.
-10. Platform administration and system health, restricted to platform administrators.
+10. Platform administration and system health, restricted to platform administrators. Platform administrators have no implicit access to tenant data (D-8).
 
 ## Core user journeys
 
 ### Journey A — Organization onboarding
 1. User signs in.
-2. User creates or joins an organization according to approved account policy.
+2. User creates or joins an organization according to approved account policy. *(Approved policy, ADR-0006: invite-only. A platform admin creates the organisation and invites its first admin; org admins invite members. Platform and org admins must complete MFA, which is mandatory before production.)*
 3. Organization administrator configures members and roles.
 4. The platform records membership changes in the audit log.
 
@@ -114,6 +114,30 @@ The product should feel like a credible enterprise IoT operations console: infor
 ## Release acceptance
 
 The release must demonstrate all core journeys end-to-end using the simulator. It must include automated tests, setup instructions, operational documentation, known limitations and a reproducible local deployment.
+
+## Phase 0 decisions affecting product behaviour (2026-12-30)
+These refine, but do not remove, the behaviour above. Details are in `docs/DECISION_LOG.md` and the ADRs.
+- **Roles:**
+  - four fixed organisation roles (org_admin, engineer, operator, analyst) with the complete permission matrix in `docs/AUTHZ_MODEL.md`;
+  - navigation adapts to permissions, but enforcement is server-side;
+  - custom roles are a future extension (ADR-0014).
+- **Live updates:**
+  - the UI recovers after disconnects (re-subscribe, snapshot, change feeds);
+  - it shows a "While you were disconnected" summary of incident and device-status changes;
+  - it always shows the freshness of live data (ADR-0007).
+- **Alerts:**
+  - threshold rules use event time;
+  - incidents found from late (buffered) telemetry are flagged "detected late", with both breach time and detection time shown;
+  - device offline/stale is shown prominently, but release 1 has no "device offline" alert rule. That rule type, and window-average rules, are documented future capabilities (ADR-0008 §5–§6).
+- **Notifications:**
+  - in-app, email and signed webhooks;
+  - webhook URLs must be public HTTPS endpoints;
+  - redirects are not followed;
+  - signing secrets can be rotated with an overlap window (ADR-0013).
+- **Retention:**
+  - raw telemetry 30 days, 1-minute aggregates 180 days, 1-hour aggregates 2 years (provisional, ADR-0009);
+  - the UI states which resolution a chart uses and that raw drill-down is limited to the raw retention.
+- **Anomaly detection** is not part of release 1 (D-16).
 
 ## Scope control
 

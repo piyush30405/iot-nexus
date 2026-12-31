@@ -38,3 +38,47 @@ This folder contains the project handoff documents for building IoT Nexus 2.0 wi
 ## Phase 0 instruction
 
 Use Claude Opus for product discovery and architecture evaluation. Do not begin application feature implementation until the user has reviewed and approved the Phase 0 blueprint.
+
+## Getting started (Phase 1 foundation)
+
+What exists so far: a local stack (PostgreSQL 18 + TimescaleDB, Mosquitto, Mailpit) and backend `api`/`ingest`/`worker` processes that only report health and readiness, and a frontend shell with a System health page showing the live `/readyz` result. No product features yet. The engineering docs live in [docs/](docs/README.md).
+
+**Requirements:** Docker Desktop (Compose v2), [uv](https://docs.astral.sh/uv/) 0.13+, git. Node.js 24 is required for the frontend.
+
+From the repository root:
+
+```sh
+# 1. Create a local .env with random secrets (LOCAL ONLY; .env is git-ignored; values are never printed)
+uv run --project backend iotnexus dev init-secrets
+
+# 2. Start the stack (all ports bind to 127.0.0.1)
+docker compose -f infra/compose.yaml --env-file .env up -d --build --wait
+
+# 3. Check readiness
+curl http://127.0.0.1:18000/readyz
+
+# 4. Run the backend checks and tests (integration tests use the isolated iotn_test_main database)
+cd backend
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run lint-imports
+uv run pytest
+```
+
+| Service | Host address |
+|---|---|
+| API | http://127.0.0.1:18000 (`/healthz`, `/readyz`, `/api/v1/docs`) |
+| PostgreSQL | 127.0.0.1:15432 (database `iotnexus`; tests use `iotn_test_main`) |
+| MQTT | 127.0.0.1:11883 (authentication required; no anonymous access) |
+| Mailpit | http://127.0.0.1:18025 (SMTP on 11025) |
+
+**Frontend** (needs Node.js 24; uses the running stack through Vite's proxy):
+
+```sh
+cd frontend
+npm ci
+npm run dev            # http://127.0.0.1:15173 (System health page shows live /readyz)
+npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
+npx playwright install chromium   # once
+npm run e2e            # end-to-end smoke test against the running stack
+```
+
+Backend host ports can be changed in `.env`. The frontend dev server reads `IOTN_HOST_FRONTEND_PORT` (default 15173) and `IOTN_API_ORIGIN` (default `http://127.0.0.1:18000`) from the environment. Stop the stack with `docker compose -f infra/compose.yaml --env-file .env down`. Do not add `--volumes` unless you intend to delete the local database permanently.

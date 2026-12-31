@@ -1,0 +1,29 @@
+{
+  "mx1b_rollup_1m": {
+    "series": 100,
+    "days": 7,
+    "rows": 1008000,
+    "rows_per_series_per_chunk": 600,
+    "uncompressed_bytes_per_row": 138.7,
+    "compressed_bytes_per_row": 30.5
+  },
+  "experiment": "MX-1b (rollup steady-state segments; see mx1b_rollup_1m)",
+  "run_at_utc": "2026-12-30T17:33:40+00:00",
+  "image": "timescale/timescaledb:2.32.2-pg18@sha256:6b38681d5832254df944b5af2afaaacbe624fe51d6a3027d0a6413da4240eedf",
+  "settings": {
+    "server_version": "18.7",
+    "shared_buffers": "1GB",
+    "max_wal_size": "1GB",
+    "work_mem": "16MB",
+    "timescaledb.telemetry_level": "off",
+    "timescaledb": "2.32.2"
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "docker_cpus": "22",
+    "docker_mem_bytes": "16467542016"
+  },
+  "free_disk_gib_at_start": 94.6,
+  "dataset": null,
+  "scratch_destroyed": true
+}
