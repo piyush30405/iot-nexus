@@ -121,25 +121,33 @@ class IdentityService:
         return token, Principal(session, user)
 
     async def authenticate(self, token: str | None) -> Principal:
-        """Resolve the session cookie. Raises NotAuthenticated or SessionExpired (401)."""
+        """Resolve the session cookie. Raises NotAuthenticated or SessionExpired (401).
+
+        Cleanup done on the way to a 401 (deleting an expired session, revoking a deactivated user's sessions)
+        must be committed, so the outcome is decided inside the transaction and raised only after it commits.
+        Raising inside `engine.begin()` would roll the cleanup back (PR #6 review).
+        """
         now = self.clock.now()
+        failure: SessionExpired | NotAuthenticated | None = None
+        user: UserRow | None = None
         async with self.engine.begin() as conn:
             try:
                 session = await sessions.lookup(conn, token, now)
             except sessions.Expired:
-                session = None
-                expired = True
-            else:
-                expired = False
+                session, failure = None, SessionExpired()
             if session is None:
-                if expired:
-                    raise SessionExpired()
-                raise NotAuthenticated()
-            user = await users.by_id(conn, session.user_id)
-            if user is None or not user.active:
-                await sessions.revoke_all(conn, session.user_id)
-                raise NotAuthenticated()
-            session = await sessions.touch(conn, session, now)
+                failure = failure or NotAuthenticated()
+            else:
+                user = await users.by_id(conn, session.user_id)
+                if user is None or not user.active:
+                    await sessions.revoke_all(conn, session.user_id)
+                    failure = NotAuthenticated()
+                else:
+                    session = await sessions.touch(conn, session, now)
+        if failure is not None:
+            raise failure
+        if session is None or user is None:  # unreachable; keeps the type narrowing explicit and fail-closed
+            raise NotAuthenticated()
         return Principal(session, user)
 
     async def logout(self, principal: Principal, meta: RequestMeta) -> None:

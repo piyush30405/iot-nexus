@@ -286,3 +286,43 @@ def test_auth_events_are_audited_without_secrets(
     assert all(GOOD not in r.details and "wrong password" not in r.details for r in rows)
     dumped = repr(logs)
     assert GOOD not in dumped and "wrong password" not in dumped and KEY_A not in dumped
+
+
+def test_expired_session_row_is_deleted_when_answering_401(settings: Settings, owner_engine: Engine) -> None:
+    """Regression (PR #6 review): cleanup done while answering 401 must be committed, not rolled back."""
+    email, uid = seed_user(owner_engine)
+
+    async def scenario(make: Callable[..., httpx.AsyncClient], clock: FixedClock) -> None:
+        c = make()
+        await login(c, email)
+        clock.advance(timedelta(minutes=31))  # past the idle timeout
+        r = await c.get("/api/v1/auth/session")
+        assert r.status_code == 401 and r.json()["error"]["code"] == "session_expired"
+
+    run(settings, scenario)
+    with owner_engine.connect() as conn:
+        assert (
+            conn.execute(text("SELECT count(*) FROM user_sessions WHERE user_id = :u"), {"u": uid}).scalar()
+            == 0
+        )
+
+
+def test_sessions_of_a_deactivated_user_are_deleted_on_their_next_request(
+    settings: Settings, owner_engine: Engine
+) -> None:
+    email, uid = seed_user(owner_engine)
+
+    async def scenario(make: Callable[..., httpx.AsyncClient], clock: FixedClock) -> None:
+        c = make()
+        await login(c, email)
+        with owner_engine.begin() as conn:
+            conn.execute(text("UPDATE users SET status = 'deactivated' WHERE id = :u"), {"u": uid})
+        r = await c.get("/api/v1/auth/session")
+        assert r.status_code == 401 and r.json()["error"]["code"] == "not_authenticated"
+
+    run(settings, scenario)
+    with owner_engine.connect() as conn:
+        assert (
+            conn.execute(text("SELECT count(*) FROM user_sessions WHERE user_id = :u"), {"u": uid}).scalar()
+            == 0
+        )
