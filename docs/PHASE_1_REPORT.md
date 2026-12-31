@@ -1,6 +1,6 @@
 # Phase 1 report — Repository and infrastructure foundation (backend scope)
 
-- **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete with local evidence**. **Phase 1 is NOT complete**: the first GitHub Actions run is outstanding. The work is pushed on branch `phase-1/foundation` as PR #1 (not merged). The CI jobs have stayed queued, with no runner assigned (see §12).
+- **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete**. All three required GitHub Actions checks passed on commit `0e2d055` (run 52841624183), and PR #1 was merged into `main` by the user's approval as merge commit `4d67d8b` (2026-12-31). All Phase 1 exit criteria are met; the phase awaits the user's sign-off (see §13).
 - **Authorised scope (user, 2026-12-30):** "Do WP1–4, WP7, WP8 and backend CI now; the frontend waits for Node 24."
 
 ## 1. Prerequisites (verified 2026-12-30, read-only)
@@ -82,7 +82,7 @@
 **Recorded 2026-12-30:**
 - Decision 1 → **D-12 accepted (final)** at 30 d / 180 d / 2 y.
 - Decision 2 → **D-25 is CONDITIONAL.** The user approved the concept of a local-only exception but asked for complete evidence first. That evidence is now documented in [security/VULNERABILITY_REVIEW_D25.md](security/VULNERABILITY_REVIEW_D25.md): 83 exact CVE IDs, an exploitability classification, fixes, the Perl analysis, exposure verification, and the enforced gate G-VULN (`tools/vuln_gate.py`: local PASS, non-local FAIL by design). **Accepted by the user for local development only (2026-12-30)**, and backend `perl-base` removed (backend image now 0 critical / 0 high).
-- Decision 3 → **approved 2026-12-31**: `main` ruleset created, branch pushed, PR #1 opened.
+- Decision 3 → **approved 2026-12-31**: `main` ruleset created, branch pushed, PR #1 opened; after green CI the user approved the merge (merge commit `4d67d8b`).
 
 1. **D-12 final acceptance:** MX-1 is done (measurements/MX-1.md, ADR-0009 rev. 4). Recommendation: option A (30 d / 180 d / 2 y), ≈ 215–261 GB at W2 with headroom.
 2. **Third-party image CVEs (RR-08):** options:
@@ -94,20 +94,21 @@
 ## 8. Exit criteria (PROJECT_PLAN Phase 1)
 | Criterion | Evidence | State |
 |---|---|---|
-| Clean setup succeeds from documented instructions | clean-setup run (§3) | ✅ local; CI run pending (§12) |
+| Clean setup succeeds from documented instructions | clean-setup run (§3); CI on a fresh runner (§13) | ✅ |
 | Services start and health checks behave correctly | 6/6 healthy; T-OPS-002 incl. unreachable DB | ✅ |
-| CI checks run successfully | same commands green locally; on GitHub the jobs stay queued (§12) | ⚠️ pending |
+| CI checks run successfully | all three required checks green on `0e2d055`, run 52841624183 (§13) | ✅ |
 | No secrets committed | `.env` ignored; pre-push privacy and secret scan; `check_docs.py` in CI | ✅ |
-| Frontend skeleton + frontend CI | §11: lint, typecheck, 23 unit tests, build and E2E all green locally | ✅ local; CI run pending (§12) |
+| Frontend skeleton + frontend CI | §11: lint, typecheck, 23 unit tests, build and E2E green locally; `frontend-static-unit-build` green in CI (§13) | ✅ |
 
-**Phase 1 is not complete** until the first GitHub CI run is green.
+All exit criteria are met. Phase 1 is complete once the user signs it off.
 
 ## 9. Next
-- First green CI run on PR #1, once GitHub starts the jobs (§12); then the user reviews and decides on the merge.
-- Then Phase 2 (identity, tenancy, admin MFA): recommended model **Opus**.
+- ~~First green CI run on PR #1, then the merge decision~~ (done, §13).
+- User sign-off of Phase 1.
+- Then Phase 2, **on hold until the user explicitly authorises it** (identity, tenancy, admin MFA): recommended model **Opus**.
 
-## 10. Phase 1 completion checklist (as of 2026-12-30)
-**Phase 1 is NOT complete.** Open items are marked ☐.
+## 10. Phase 1 completion checklist (as of 2026-12-31)
+All items are closed (☑).
 
 | # | Item | State | Evidence / blocker |
 |---|---|---|---|
@@ -116,7 +117,7 @@
 | 3 | Backend skeleton (WP3): health/readiness, logs, errors, metrics, migrations, RLS harness, module contracts | ☑ | §3: 37 tests pass, strict mypy, 2 contracts kept |
 | 4 | Guards (WP4): disk guard, retention guard | ☑ | T-OPS-008, T-OPS-009 |
 | 5 | Backend CI workflow (WP6) **written and run locally** | ☑ | same commands green locally |
-| 6 | **Backend + frontend CI executed on GitHub Actions** | ☐ | PR #1 pushed and the ruleset is active, but GitHub hasn't assigned a runner (§12) |
+| 6 | **Backend + frontend CI executed on GitHub Actions** | ☑ | run 52841624183 on `0e2d055`: `backend-static-and-unit`, `frontend-static-unit-build`, `integration` all passed (§13) |
 | 7 | Frontend skeleton (WP5) + frontend CI jobs | ☑ | §11: strict TS, lint + a11y, 23 unit tests, build, E2E against the real stack; CI jobs added |
 | 8 | README getting started (WP7) + clean-setup check | ☑ | clean-setup run in an isolated copy (§3) |
 | 9 | MX-1 storage measurement (WP8) + D-12 final | ☑ | measurements/MX-1.md; ADR-0009 rev. 4; D-12 accepted |
@@ -127,7 +128,7 @@
 | 14 | No secrets committed | ☑ | pre-push scan clean; `.env` ignored; repo is public, so `check_docs.py` privacy checks run in CI |
 | 15 | Docs consistency: 77 SRS texts unchanged and traced | ☑ | checker ALL PASSED; SRS diff against HEAD clean |
 
-Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed.
+Item 6 was the last open item; it closed on 2026-12-31 (§13).
 
 ## 11. WP5 frontend skeleton and frontend CI (2026-12-31)
 **Scope (user, 2026-12-31):** "Proceed with WP5 (frontend skeleton) and the frontend CI jobs from the approved Phase 1 plan." No architectural decision was changed. ADR-0011 gained implementation notes only (the ESLint 9 pin, deferred OpenAPI types).
@@ -204,6 +205,7 @@ Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed.
   - Ruled out: GitHub Actions status (operational, no incidents), repository Actions permissions (enabled, all actions allowed), the `ubuntu-24.04` label (supported) and workflow validity (an invalid workflow fails at once).
   - This repository has never had a job start, and neither have the owner's other repositories. That points to an account-level hold the owner has to check.
   - Parked at the user's request (2026-12-31); resume when runners are available.
+  - Resolved later the same day: runners started and the run for `0e2d055` went green (§13).
 - **C-4.5 done:**
   - The TimescaleDB extension update 2.32.2 → 2.32.3 was rehearsed on 259,200 synthetic rows, with compressed chunks and a continuous aggregate. **PASS**: data identical by md5, and writes, refresh and (de)compression all work after the update.
   - Evidence: [measurements/C-4.5-extension-update.md](measurements/C-4.5-extension-update.md). The procedure is in DEPLOYMENT_STRATEGY §4.
@@ -212,3 +214,16 @@ Phase 1 can be marked complete when item **6 (first GitHub CI run)** is closed.
   - The TSL build was re-checked.
   - The local stack was upgraded in place with `ALTER EXTENSION timescaledb UPDATE` in each database. T-OPS-007 now asserts 2.32.3.
 
+## 13. CI result and merge (2026-12-31)
+- **CI:** GitHub Actions run [52841624183](https://github.com/piyush30405/iot-nexus/actions/runs/52841624183) on commit `0e2d055` (the PR head at merge time):
+
+  | Required check | Result | Duration |
+  |---|---|---|
+  | `backend-static-and-unit` | pass | 21 s |
+  | `frontend-static-unit-build` | pass | 26 s |
+  | `integration` | pass | 1 min 45 s |
+
+  No code change was needed: the earlier runs never started because no runner was assigned (§12).
+- **Merge:** with the user's explicit approval, PR #1 (`phase-1/foundation` → `main`) was merged on 2026-12-31 as merge commit `4d67d8b`. The merge was pinned to head `0e2d055`, so the merged code is exactly the code CI verified. A merge commit (not squash) keeps the six focused Phase 1 commits.
+- **Branch:** `phase-1/foundation` is kept, at the user's request.
+- **Phase 2:** on hold until the user explicitly authorises it.
