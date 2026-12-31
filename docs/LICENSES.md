@@ -16,6 +16,19 @@ TimescaleDB usage telemetry is **disabled**: `TIMESCALEDB_TELEMETRY=off` plus `-
 ## Backend Python dependencies (runtime)
 FastAPI (MIT), Starlette (BSD-3), Uvicorn (BSD-3), Pydantic / pydantic-settings (MIT), SQLAlchemy (MIT), greenlet (MIT/PSF), psycopg 3 (LGPL-3.0, used unmodified as a library; obligations met by not modifying or statically embedding it), Alembic (MIT), structlog (MIT/Apache-2.0), prometheus-client (Apache-2.0).
 
+**Phase 2 additions (D-32, verified 2026-12-31 from package metadata; `pip-audit` clean; exact versions pinned in `backend/uv.lock`):**
+
+| Package | Version | Licence | Purpose |
+|---|---|---|---|
+| argon2-cffi | 25.1.0 | MIT | Argon2id password hashing (ADR-0006) |
+| argon2-cffi-bindings | 26.2.0 | MIT | transitive (argon2-cffi) |
+| cryptography | 51.0.1 | Apache-2.0 OR BSD-3-Clause | AES-256-GCM for TOTP seeds (C-6.1) |
+| cffi | 2.1.1 | MIT-0 | transitive (argon2-cffi-bindings, cryptography) |
+| pycparser | 3.12 | BSD-3-Clause | transitive (cffi) |
+| segno | 1.6.6 | BSD-3-Clause | TOTP enrolment QR code as SVG; no dependencies |
+
+**Common-password list.** `backend/src/iotnexus/identity/data/common_passwords.txt` is currently an **interim, project-authored** list (no third-party content). The approved external dataset (D-32) replaces it once its download is approved, with its source, licence and SHA-256 recorded here.
+
 ## Frontend dependencies (Phase 1 WP5; resolved 2026-12-31)
 - **Runtime (shipped in the built bundle):** React and React DOM (MIT), React Router (MIT), TanStack Query (MIT).
 - **Development only:** Vite (MIT), @vitejs/plugin-react (MIT), TypeScript (Apache-2.0), ESLint (MIT), typescript-eslint (MIT), eslint-plugin-react-hooks (MIT), eslint-plugin-jsx-a11y (MIT), globals (MIT), Prettier (MIT), Vitest (MIT), jsdom (MIT), Testing Library (MIT), axe-core (MPL-2.0, used unmodified as a test tool, not shipped), Playwright (Apache-2.0).

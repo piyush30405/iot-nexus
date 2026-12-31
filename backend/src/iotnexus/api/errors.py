@@ -53,7 +53,8 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(DomainError)
     async def domain_error(request: Request, exc: DomainError) -> JSONResponse:
-        response = error_response(exc.status, exc.code, exc.text, _request_id(request))
+        details = [{"field": f, "issue": i} for f, i in exc.details] or None
+        response = error_response(exc.status, exc.code, exc.text, _request_id(request), details)
         if exc.retry_after_s is not None:
             response.headers["Retry-After"] = str(max(1, exc.retry_after_s))
         return response

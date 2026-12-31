@@ -10,6 +10,12 @@ from pydantic import SecretStr
 
 from iotnexus.api.app import create_app
 from iotnexus.config import Settings
+from iotnexus.identity.passwords import Passwords, make_hasher
+
+# Fake, test-only 256-bit keys (base64url). Never used outside tests.
+TEST_KEY_A = "dGVzdC1rZXktYS0wMTIzNDU2Nzg5YWJjZGVmZ2hpams"
+TEST_KEY_B = "dGVzdC1rZXktYi0wMTIzNDU2Nzg5YWJjZGVmZ2hpams"
+DENY = frozenset({"password1234"})
 
 
 @pytest.fixture
@@ -21,8 +27,12 @@ def client() -> Iterator[TestClient]:
         db_port=1,
         db_app_password=SecretStr("unused"),
         db_connect_timeout_s=1,
+        data_key=SecretStr(TEST_KEY_A),
+        session_key=SecretStr(TEST_KEY_B),
     )
-    app = create_app(settings, role="api")
+    app = create_app(
+        settings, role="api", passwords=Passwords(make_hasher("test", fast_for_tests=True), DENY)
+    )
 
     @app.get("/_test/boom")
     async def boom() -> None:

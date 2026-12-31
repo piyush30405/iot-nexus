@@ -12,9 +12,16 @@ class DomainError(Exception):
     code: ClassVar[str] = "bad_request"
     message: ClassVar[str] = "The request is invalid."
 
-    def __init__(self, message: str | None = None, *, retry_after_s: int | None = None) -> None:
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        retry_after_s: int | None = None,
+        details: list[tuple[str, str]] | None = None,
+    ) -> None:
         self.text = message or self.message
         self.retry_after_s = retry_after_s
+        self.details = details or []  # (field, issue) pairs: fixed codes, never input values
         super().__init__(self.text)
 
 

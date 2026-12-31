@@ -63,9 +63,17 @@ root_package = "iotnexus"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Layers: entrypoints -> transport -> ops -> db (ADR-0001)"
+name = "Layers: entrypoints -> transport -> ops -> orgs -> identity -> audit -> db (ADR-0001)"
 type = "layers"
-layers = ["iotnexus.cli", "iotnexus.api", "iotnexus.ops", "iotnexus.db"]
+layers = [
+    "iotnexus.cli",
+    "iotnexus.api",
+    "iotnexus.ops",
+    "iotnexus.orgs",
+    "iotnexus.identity",
+    "iotnexus.audit",
+    "iotnexus.db",
+]
 
 [[tool.importlinter.contracts]]
 name = "Persistence layer is transport-free"
@@ -77,5 +85,5 @@ forbidden_modules = ["fastapi", "starlette", "uvicorn"]
 # P2-6 / ADR-0005: the BYPASSRLS engine and credentials are reachable only from iotnexus.ops.platform.
 name = "Platform DB access is confined to ops.platform"
 type = "forbidden"
-source_modules = ["iotnexus.api", "iotnexus.db", "iotnexus.dev", "iotnexus.ops.health", "iotnexus.ops.retention", "iotnexus.ops.disk_guard", "iotnexus.ops.vuln_gate"]
+source_modules = ["iotnexus.api", "iotnexus.db", "iotnexus.dev", "iotnexus.identity", "iotnexus.orgs", "iotnexus.audit", "iotnexus.ops.health", "iotnexus.ops.retention", "iotnexus.ops.disk_guard", "iotnexus.ops.vuln_gate"]
 forbidden_modules = ["iotnexus.ops.platform.db"]
