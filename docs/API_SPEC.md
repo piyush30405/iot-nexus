@@ -27,8 +27,8 @@ Codes are stable and documented. Messages are human text and never contain stack
 | HTTP | code(s) |
 |---|---|
 | 400 | `bad_request` |
-| 401 | `not_authenticated`, `session_expired` |
-| 403 | `permission_denied` (resource exists in your tenant, role insufficient), `csrf_failed`, `origin_not_allowed` |
+| 401 | `not_authenticated`, `session_expired`, `invalid_credentials` (one message for unknown, wrong and deactivated accounts) |
+| 403 | `permission_denied` (resource exists in your tenant, role insufficient), `csrf_failed`, `origin_not_allowed`, `mfa_required`, `mfa_enrollment_required`, `reauth_required`, `org_suspended` |
 | 404 | `resource_not_found` (also for other tenants' resources, FR-IAM-006) |
 | 409 | `conflict`, `duplicate_external_id`, `invalid_state_transition`, `last_admin` |
 | 412 | `version_mismatch` |
@@ -46,7 +46,14 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | POST | `/auth/login` | public (throttled) | sets session + CSRF cookies |
 | POST | `/auth/logout` | session | deletes session |
 | GET | `/auth/session` | session | user, memberships (org id, name, role), CSRF token |
-| POST | `/auth/password` | session | change own password; revokes other sessions |
+| POST | `/auth/password` | session, MFA complete, recent re-auth (D-31) | change own password; revokes other sessions; rotates this one |
+| POST | `/auth/reauth` | session, MFA complete | password, plus `totp_code` when MFA is enabled; valid 10 min (D-31) |
+| GET | `/auth/mfa` | session (MFA may be pending) | `required`, `enrolled`, `verified`, `pending`, `recovery_codes_remaining` |
+| POST | `/auth/mfa/totp/enroll` | session (MFA may be pending) | starts (re-)enrolment; returns secret, otpauth URI and QR SVG once (`no-store`). Proof: `enrollment_token` for a first enrolment of an MFA-required user (D-29); recent re-auth for voluntary enrolment; MFA-verified session + recent password-and-TOTP re-auth to replace |
+| POST | `/auth/mfa/totp/confirm` | session (MFA may be pending) | `code` (+ `enrollment_token` when required); activates the factor, returns 10 recovery codes once, rotates the session, revokes other sessions |
+| POST | `/auth/mfa/verify` | session (MFA pending) | `code` or `recovery_code`; throttled; replay-safe; rotates the session |
+| POST | `/auth/mfa/recovery-codes` | session, MFA complete, recent re-auth | regenerates the 10 codes (old ones invalid) |
+| DELETE | `/auth/mfa` | session, MFA complete, recent re-auth | users who are not MFA-required only; admins can replace, never disable |
 | GET | `/invitations/{token}` | public (throttled) | org name + role preview; no tenant data |
 | POST | `/invitations/{token}/accept` | public (throttled) | create/join; single use |
 

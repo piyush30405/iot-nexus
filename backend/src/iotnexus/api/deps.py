@@ -7,6 +7,7 @@ from fastapi import Request
 
 from iotnexus.api.security import SESSION_COOKIE, UNSAFE_METHODS, check_csrf, check_origin, client_ip
 from iotnexus.config import Settings
+from iotnexus.identity.mfa import MfaService
 from iotnexus.identity.service import IdentityService, Principal, RequestMeta
 
 
@@ -14,6 +15,7 @@ from iotnexus.identity.service import IdentityService, Principal, RequestMeta
 class Services:
     settings: Settings
     identity: IdentityService
+    mfa: MfaService
     session_key: bytes
     trusted_proxies: list[ipaddress.IPv4Network | ipaddress.IPv6Network]
 
@@ -46,4 +48,14 @@ async def current_principal(request: Request) -> Principal:
         check_origin(request, svc.settings.public_origin)
         check_csrf(request, svc.session_key, principal.session.id)
     request.state.principal = principal
+    return principal
+
+
+async def authorized_principal(request: Request) -> Principal:
+    """Every permissioned route: authenticated AND MFA complete (P2-1, I-4, AUTHZ §2.3).
+
+    Only the self-service MFA and session endpoints (AUTHZ §2.2) use `current_principal` directly.
+    """
+    principal = await current_principal(request)
+    await services(request).mfa.gate(principal)
     return principal

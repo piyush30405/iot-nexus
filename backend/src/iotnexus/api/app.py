@@ -15,22 +15,27 @@ from pathlib import Path
 
 import structlog
 from fastapi import FastAPI, Request, Response
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from iotnexus import __version__
 from iotnexus.api.deps import Services
 from iotnexus.api.errors import error_response, install_error_handlers
 from iotnexus.api.routes import auth as auth_routes
+from iotnexus.api.routes import mfa as mfa_routes
 from iotnexus.clock import Clock, SystemClock
 from iotnexus.config import Settings
 from iotnexus.db.engine import create_engine_for
 from iotnexus.db.migrate import head_revision
 from iotnexus.db.readiness import check_database
+from iotnexus.identity.crypto import SeedCipher
+from iotnexus.identity.mfa import MfaService
 from iotnexus.identity.passwords import Passwords, load_denylist, make_hasher
-from iotnexus.identity.service import IdentityService
+from iotnexus.identity.service import IdentityService, Principal
 from iotnexus.identity.throttle import Throttle
 from iotnexus.observability import HTTP_DURATION, HTTP_REQUESTS
 from iotnexus.ops.health import build_health_router
+from iotnexus.orgs.memberships import user_memberships
+from iotnexus.orgs.policy import requires_mfa
 
 REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
 log = structlog.get_logger()
@@ -46,8 +51,22 @@ def build_services(
         denylist = load_denylist(Path(str(files("iotnexus.identity") / "data" / "common_passwords.txt")))
         passwords = Passwords(make_hasher(settings.env), denylist)
     identity = IdentityService(db, clock, passwords, Throttle(db, session_key))
+    mfa = MfaService(
+        identity,
+        SeedCipher(settings.data_key_bytes()),
+        mfa_requirement,
+        enforce_for_admins=settings.require_admin_mfa,
+    )
     trusted = [ipaddress.ip_network(c, strict=False) for c in settings.trusted_proxy_cidrs]
-    return Services(settings=settings, identity=identity, session_key=session_key, trusted_proxies=trusted)
+    return Services(
+        settings=settings, identity=identity, mfa=mfa, session_key=session_key, trusted_proxies=trusted
+    )
+
+
+async def mfa_requirement(conn: AsyncConnection, principal: Principal) -> bool:
+    """AUTHZ §2.3: platform admin, or org-admin permissions in any org (computed per request)."""
+    roles = [m.role for m in await user_memberships(conn, principal.user_id)]
+    return requires_mfa(principal.user.is_platform_admin, roles)
 
 
 def create_app(
@@ -91,6 +110,7 @@ def create_app(
     if role == "api":
         app.state.services = build_services(settings, db, clock, passwords)
         app.include_router(auth_routes.router)
+        app.include_router(mfa_routes.router)
 
     @app.middleware("http")
     async def request_context(

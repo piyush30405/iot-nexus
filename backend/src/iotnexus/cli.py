@@ -38,6 +38,38 @@ def _audit_to_log(event: dict[str, Any]) -> None:
     structlog.get_logger().info("audit", **event)
 
 
+def _read_password(from_stdin: bool) -> str:
+    if from_stdin:
+        return sys.stdin.readline().rstrip("\n")
+    import getpass
+
+    first = getpass.getpass("New password: ")
+    if first != getpass.getpass("Repeat password: "):
+        raise SystemExit("passwords do not match")
+    return first
+
+
+def _admin(args: argparse.Namespace, settings: Settings) -> int:
+    from importlib.resources import files
+
+    from iotnexus.errors import DomainError
+    from iotnexus.identity.passwords import Passwords, load_denylist, make_hasher
+    from iotnexus.ops.admin_cli import AdminCliError, create_platform_admin, print_bootstrap
+
+    denylist = load_denylist(Path(str(files("iotnexus.identity") / "data" / "common_passwords.txt")))
+    passwords = Passwords(make_hasher(settings.env), denylist)
+    try:
+        result = create_platform_admin(
+            settings, passwords, args.email, args.name, _read_password(args.password_stdin)
+        )
+    except (AdminCliError, DomainError) as exc:
+        detail = getattr(exc, "details", None) or ""
+        print(f"error: {exc} {detail}".strip(), file=sys.stderr)
+        return 1
+    print_bootstrap(result, settings.env)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="iotnexus")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -59,6 +91,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="append keys missing from an existing .env; never changes others",
     )
+    admin = sub.add_parser("admin", help="platform administration (runs as iotn_owner)").add_subparsers(
+        dest="admin_cmd", required=True
+    )
+    cpa = admin.add_parser("create-platform-admin", help="create a platform admin with TOTP enrolled")
+    cpa.add_argument("--email", required=True)
+    cpa.add_argument("--name", required=True)
+    cpa.add_argument("--password-stdin", action="store_true", help="read the password from one stdin line")
     ops = sub.add_parser("ops", help="operations").add_subparsers(dest="ops_cmd", required=True)
     ret = ops.add_parser("retention-set", help="change a hypertable retention policy (C-12.8)")
     ret.add_argument("hypertable")
@@ -86,6 +125,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     settings = Settings()
+    if args.cmd == "admin":
+        return _admin(args, settings)
     configure_logging(settings.log_level, args.cmd if args.cmd in ROLES else "cli")
     if args.cmd in ROLES:
         _serve(args.cmd, settings)

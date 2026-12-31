@@ -2,9 +2,16 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Response, status
 
-from iotnexus.api.deps import Services, current_principal, request_meta, require_origin, services
+from iotnexus.api.deps import (
+    Services,
+    authorized_principal,
+    current_principal,
+    request_meta,
+    require_origin,
+    services,
+)
 from iotnexus.api.security import clear_session_cookies, csrf_token, set_session_cookies
 from iotnexus.errors import ReauthRequired
 from iotnexus.identity.schemas import (
@@ -19,10 +26,11 @@ from iotnexus.identity.schemas import (
 from iotnexus.identity.service import Principal, RequestMeta
 from iotnexus.identity.sessions import REAUTH_WINDOW
 from iotnexus.orgs.memberships import user_memberships
-from iotnexus.orgs.policy import permissions_for, requires_mfa
+from iotnexus.orgs.policy import permissions_for
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
-PrincipalDep = Annotated[Principal, Depends(current_principal)]
+PrincipalDep = Annotated[Principal, Depends(current_principal)]  # §2.2 self-service, MFA may be pending
+AuthorizedDep = Annotated[Principal, Depends(authorized_principal)]  # MFA complete
 MetaDep = Annotated[RequestMeta, Depends(request_meta)]
 ServicesDep = Annotated[Services, Depends(services)]
 
@@ -30,7 +38,7 @@ ServicesDep = Annotated[Services, Depends(services)]
 async def session_view(svc: Services, principal: Principal) -> SessionView:
     async with svc.identity.engine.begin() as conn:
         memberships = await user_memberships(conn, principal.user_id)
-        enrolled = await svc.identity.mfa_enrolled(conn, principal.user_id)
+    mfa = await svc.mfa.state(principal)
     session = principal.session
     return SessionView(
         user=UserView(
@@ -49,11 +57,7 @@ async def session_view(svc: Services, principal: Principal) -> SessionView:
             )
             for m in memberships
         ],
-        mfa=MfaView(
-            required=requires_mfa(principal.user.is_platform_admin, [m.role for m in memberships]),
-            enrolled=enrolled,
-            verified=session.mfa_verified_at is not None,
-        ),
+        mfa=MfaView(required=mfa.required, enrolled=mfa.enrolled, verified=mfa.verified),
         csrf_token=csrf_token(svc.session_key, session.id),
         idle_expires_at=session.idle_expires_at,
         absolute_expires_at=session.absolute_expires_at,
@@ -84,7 +88,7 @@ async def get_session(principal: PrincipalDep, svc: ServicesDep, response: Respo
 
 
 @router.post("/reauth", status_code=status.HTTP_204_NO_CONTENT)
-async def reauth(body: ReauthRequest, principal: PrincipalDep, svc: ServicesDep, meta: MetaDep) -> None:
+async def reauth(body: ReauthRequest, principal: AuthorizedDep, svc: ServicesDep, meta: MetaDep) -> None:
     """D-31: password, plus a current TOTP code when MFA is enabled; valid for 10 minutes."""
     if not await svc.identity.reauthenticate(principal, body.password, body.totp_code, meta):
         raise ReauthRequired("Re-authentication failed.")
@@ -92,7 +96,7 @@ async def reauth(body: ReauthRequest, principal: PrincipalDep, svc: ServicesDep,
 
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
 async def change_password(
-    body: PasswordChangeRequest, request: Request, principal: PrincipalDep, svc: ServicesDep, meta: MetaDep
+    body: PasswordChangeRequest, principal: AuthorizedDep, svc: ServicesDep, meta: MetaDep
 ) -> Response:
     token = await svc.identity.change_password(principal, body.new_password, meta)
     principal = await svc.identity.authenticate(token)

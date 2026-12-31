@@ -46,7 +46,7 @@ WebSocket subscriptions need the read permission named in the last column (WEBSO
 Totals: org_admin 24, engineer 17, operator 10, analyst 7 permissions.
 
 ### 2.2 Self-service (any authenticated user, no org permission)
-`GET /auth/session`, `POST /auth/logout`, `POST /auth/password`, MFA enrolment/verification/recovery-code endpoints (Phase 2). These act only on the caller's own account.
+`GET /auth/session`, `POST /auth/logout`, `POST /auth/password`, `POST /auth/reauth`, and the MFA endpoints `GET /auth/mfa`, `POST /auth/mfa/totp/enroll`, `POST /auth/mfa/totp/confirm`, `POST /auth/mfa/verify`, `POST /auth/mfa/recovery-codes`, `DELETE /auth/mfa` (API_SPEC §3). These act only on the caller's own account. `POST /auth/password`, `POST /auth/reauth`, `POST /auth/mfa/recovery-codes` and `DELETE /auth/mfa` additionally require MFA to be complete (§2.3).
 
 ### 2.3 MFA requirement (ADR-0006 C-6.1)
 For a user who is a platform admin or holds `org_admin` in **any** org:
