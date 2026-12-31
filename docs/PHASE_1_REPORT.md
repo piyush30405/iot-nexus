@@ -1,6 +1,6 @@
 # Phase 1 report — Repository, infrastructure, backend and frontend foundation
 
-- **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete**. All three required GitHub Actions checks passed on commit `0e2d055` (run 52841624183), and PR #1 was merged into `main` by the user's approval as merge commit `4d67d8b` (2026-12-31). All Phase 1 exit criteria are met; the phase awaits the user's sign-off (see §13).
+- **Date:** 2026-12-30, updated 2026-12-31 · **State:** backend, infrastructure **and frontend (WP5)** scope **complete**. All three required GitHub Actions checks passed on commit `0e2d055` (run 52841624183), and PR #1 was merged into `main` by the user's approval as merge commit `4d67d8b` (2026-12-31). All Phase 1 exit criteria are met. **Phase 1 is complete: signed off by the user on 2026-12-31** (D-26, §13). Phase 2 is on hold until the user explicitly authorises it.
 - **Authorised scope (user, 2026-12-30):** "Do WP1–4, WP7, WP8 and backend CI now; the frontend waits for Node 24."
 
 ## 1. Prerequisites (verified 2026-12-30, read-only)
@@ -100,11 +100,11 @@
 | No secrets committed | `.env` ignored; pre-push privacy and secret scan; `check_docs.py` in CI | ✅ |
 | Frontend skeleton + frontend CI | §11: lint, typecheck, 23 unit tests, build and E2E green locally; `frontend-static-unit-build` green in CI (§13) | ✅ |
 
-All exit criteria are met. Phase 1 is complete once the user signs it off.
+All exit criteria are met. **Phase 1 was signed off by the user on 2026-12-31** (D-26).
 
 ## 9. Next
 - ~~First green CI run on PR #1, then the merge decision~~ (done, §13).
-- User sign-off of Phase 1.
+- ~~User sign-off of Phase 1~~ (done 2026-12-31, D-26).
 - Then Phase 2, **on hold until the user explicitly authorises it** (identity, tenancy, admin MFA): recommended model **Opus**.
 
 ## 10. Phase 1 completion checklist (as of 2026-12-31)
@@ -227,3 +227,5 @@ Item 6 was the last open item; it closed on 2026-12-31 (§13).
 - **Merge:** with the user's explicit approval, PR #1 (`phase-1/foundation` → `main`) was merged on 2026-12-31 as merge commit `4d67d8b`. The merge was pinned to head `0e2d055`, so the merged code is exactly the code CI verified. A merge commit (not squash) keeps the six focused Phase 1 commits.
 - **Branch:** `phase-1/foundation` is kept, at the user's request.
 - **Phase 2:** on hold until the user explicitly authorises it.
+- **Docs follow-up:** PR #4 recorded the CI result and merge, and cleared stale status references. It was merged with the user's approval as `6175338`, after its three required checks passed on `1fc2de2`.
+- **Sign-off:** the user signed off Phase 1 as complete on 2026-12-31 (DECISION_LOG D-26).
