@@ -10,6 +10,7 @@ from iotnexus.config import Settings
 from iotnexus.identity.mfa import MfaService
 from iotnexus.identity.service import IdentityService, Principal, RequestMeta
 from iotnexus.mail import Mailer
+from iotnexus.orgs.invitations import InvitationService
 from iotnexus.orgs.service import OrgService
 
 
@@ -19,6 +20,7 @@ class Services:
     identity: IdentityService
     mfa: MfaService
     orgs: OrgService
+    invitations: InvitationService
     mailer: Mailer
     session_key: bytes
     trusted_proxies: list[ipaddress.IPv4Network | ipaddress.IPv6Network]

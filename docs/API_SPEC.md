@@ -54,8 +54,10 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | POST | `/auth/mfa/verify` | session (MFA pending) | `code` or `recovery_code`; throttled; replay-safe; rotates the session |
 | POST | `/auth/mfa/recovery-codes` | session, MFA complete, recent re-auth | regenerates the 10 codes (old ones invalid) |
 | DELETE | `/auth/mfa` | session, MFA complete, recent re-auth | users who are not MFA-required only; admins can replace, never disable |
-| GET | `/invitations/{token}` | public (throttled) | org name + role preview; no tenant data |
-| POST | `/invitations/{token}/accept` | public (throttled) | create/join; single use |
+| POST | `/invitations/preview` | public (throttled per token and IP) | body `{token}`; org name, role, `account_exists`; no tenant data; 404 for every invalid case |
+| POST | `/invitations/accept` | public (throttled); existing accounts must be signed in as the invited e-mail | body `{token, display_name?, password?}`; creates the account (and signs in) or joins; single use; admin roles get a single-use `enrollment_token` (D-29) |
+
+**Invitation tokens travel only in request bodies (Phase 2 refinement of the proposed `/invitations/{token}` paths).** That keeps them out of URL paths and therefore out of every access log, including proxies (P2-11). E-mailed links carry the token in the URL fragment (`/invite#token=…`), which browsers never send to servers.
 
 ### Organisation and members
 | Method | Path | Permission |
@@ -64,6 +66,7 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | GET | `/orgs/{org_id}/members` | `member.read` |
 | PATCH | `/orgs/{org_id}/members/{membership_id}` (role, status) | `member.update_role` / `member.deactivate` |
 | GET / POST | `/orgs/{org_id}/invitations` | `member.invite` |
+| POST | `/orgs/{org_id}/invitations/{id}/resend` (new token and 72 h window; old link stops working; A-1) | `member.invite` |
 | DELETE | `/orgs/{org_id}/invitations/{id}` | `invitation.revoke` |
 
 ### Devices

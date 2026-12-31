@@ -202,3 +202,17 @@ async def sign_in(client: httpx.AsyncClient, member: Member, clock: FixedClock) 
         code = totp.hotp(member.secret, totp.step_of(clock.now()))
         r = await client.post("/api/v1/auth/mfa/verify", json={"code": code}, headers=csrf(client))
         assert r.status_code == 200, r.text
+
+
+def read_ports() -> tuple[int, int]:
+    """Mailpit SMTP and API host ports from the local .env (LOCAL ONLY)."""
+    from pathlib import Path
+
+    env = {}
+    for line in (Path(__file__).resolve().parents[3] / ".env").read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and not line.startswith("#"):
+            env[key.strip()] = value.strip()
+    return int(env.get("IOTN_HOST_MAILPIT_SMTP_PORT", "11025")), int(
+        env.get("IOTN_HOST_MAILPIT_UI_PORT", "18025")
+    )

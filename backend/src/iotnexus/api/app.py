@@ -21,6 +21,7 @@ from iotnexus import __version__
 from iotnexus.api.deps import Services
 from iotnexus.api.errors import error_response, install_error_handlers
 from iotnexus.api.routes import auth as auth_routes
+from iotnexus.api.routes import invitations as invitation_routes
 from iotnexus.api.routes import mfa as mfa_routes
 from iotnexus.api.routes import orgs as org_routes
 from iotnexus.clock import Clock, SystemClock
@@ -37,6 +38,7 @@ from iotnexus.identity.throttle import Throttle
 from iotnexus.mail import Mailer, SmtpMailer
 from iotnexus.observability import HTTP_DURATION, HTTP_REQUESTS
 from iotnexus.ops.health import build_health_router
+from iotnexus.orgs.invitations import InvitationService
 from iotnexus.orgs.memberships import user_memberships
 from iotnexus.orgs.policy import requires_mfa
 from iotnexus.orgs.service import AfterCommit, OrgService
@@ -93,12 +95,23 @@ def build_services(
         return send
 
     orgs = OrgService(db, clock, admin_without_mfa)
+    invitations = InvitationService(
+        db,
+        clock,
+        mailer,
+        settings.public_origin,
+        identity.throttle,
+        passwords,
+        mfa.issue_enrollment_token,
+        identity.mfa_enrolled,
+    )
     trusted = [ipaddress.ip_network(c, strict=False) for c in settings.trusted_proxy_cidrs]
     return Services(
         settings=settings,
         identity=identity,
         mfa=mfa,
         orgs=orgs,
+        invitations=invitations,
         mailer=mailer,
         session_key=session_key,
         trusted_proxies=trusted,
@@ -155,6 +168,8 @@ def create_app(
         app.include_router(auth_routes.router)
         app.include_router(mfa_routes.router)
         app.include_router(org_routes.router)
+        app.include_router(invitation_routes.org_router)
+        app.include_router(invitation_routes.public_router)
 
     @app.middleware("http")
     async def request_context(

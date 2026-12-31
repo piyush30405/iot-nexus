@@ -19,7 +19,7 @@
 | `org.read` | ✅ | ✅ | ✅ | ✅ | `GET /` |
 | `org.update` | ✅ | — | — | — | `PATCH /` |
 | `member.read` | ✅ | ✅ | ✅ | ✅ | `GET /members` |
-| `member.invite` | ✅ | — | — | — | `GET, POST /invitations` |
+| `member.invite` | ✅ | — | — | — | `GET, POST /invitations`, `POST /invitations/{id}/resend` |
 | `invitation.revoke` | ✅ | — | — | — | `DELETE /invitations/{id}` |
 | `member.update_role` | ✅ | — | — | — | `PATCH /members/{id}` (role) |
 | `member.deactivate` | ✅ | — | — | — | `PATCH /members/{id}` (status) |
@@ -55,7 +55,7 @@ For a user who is a platform admin or holds `org_admin` in **any** org:
 - other users may enrol voluntarily; for them MFA is optional in release 1 (RR-01).
 
 ### 2.4 Public (unauthenticated, throttled per ADR-0015)
-`POST /auth/login`, `GET /invitations/{token}`, `POST /invitations/{token}/accept`, `/healthz`, `/readyz`.
+`POST /auth/login`, `POST /invitations/preview`, `POST /invitations/accept` (tokens in the request body, API_SPEC §3), `/healthz`, `/readyz`.
 
 ## 3. Platform scope (`is_platform_admin`)
 | Permission | Platform admin | Endpoints |
