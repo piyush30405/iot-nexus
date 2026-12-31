@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // E2E runs against the real local stack (docker compose) through the Vite dev server's proxy.
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
   retries: 0,

@@ -17,7 +17,13 @@ function mockFetch(...replies: Reply[]) {
   const queue = [...replies];
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => {
+    vi.fn((input: RequestInfo | URL) => {
+      // The app shell checks the session on every page; these tests run signed out.
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.startsWith("/api/v1/auth/session"))
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: { code: "not_authenticated" } }), { status: 401 }),
+        );
       const reply = queue.length > 1 ? queue.shift() : queue[0];
       if (reply === undefined || reply === "network-error")
         return Promise.reject(new TypeError("Failed to fetch"));
@@ -111,9 +117,11 @@ describe("AppShell and routing", () => {
     expect(screen.getByRole("link", { name: "System health" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("redirects / to the health page", async () => {
+  it("sends signed-out visitors from / to sign-in (Phase 2 home), keeping health reachable", async () => {
     mockFetch({ status: 200, body: READY });
     renderAt("/");
+    expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
+    renderAt("/health");
     expect(await screen.findByRole("heading", { level: 1, name: "System health" })).toBeInTheDocument();
   });
 

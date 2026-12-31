@@ -230,3 +230,74 @@ td {
   color: var(--color-neutral);
   background: var(--color-neutral-bg);
 }
+
+/* Phase 2: identity and tenancy pages */
+.auth-card {
+  max-width: 28rem;
+}
+.auth-card form,
+form[aria-label] {
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+  margin-block: var(--space-3, 1rem);
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2, 0.5rem);
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+.facts dt {
+  font-weight: 600;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  text-align: start;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--color-border, #ccc);
+  vertical-align: top;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-link, inherit);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.recovery-codes {
+  columns: 2;
+  font-family: var(--font-mono, monospace);
+}
+.qr {
+  background: #fff;
+  padding: 0.5rem;
+}
+.user-menu {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.checkbox {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
