@@ -27,6 +27,7 @@ The root specs (`PROJECT_DESCRIPTION.md`, `SRS.md`, `PRP.md`, `PROJECT_PLAN_v1.0
 | [PHASE_1_REPORT.md](PHASE_1_REPORT.md) | Phase 1 (foundation) completion report: what was built, tests run, findings |
 | [PHASE_2_PLAN.md](PHASE_2_PLAN.md) | Phase 2 (identity, tenancy, admin MFA) architecture review and plan: **approved 2026-12-31** (D-27…D-34, conditions P2-1…P2-12) |
 | [PHASE_2_REPORT.md](PHASE_2_REPORT.md) | Phase 2 (identity, tenancy, admin MFA) delivery report: work packages, security conditions, evidence, open items |
+| [PHASE_3_PLAN.md](PHASE_3_PLAN.md) | Phase 3 (devices, credentials, broker gate G-BRK) architecture review and plan: **proposed, awaiting the user's security review** |
 | [measurements/MX-1.md](measurements/MX-1.md) | MX-1 bounded storage measurement (D-12 evidence) |
 | [security/VULNERABILITY_REVIEW_D25.md](security/VULNERABILITY_REVIEW_D25.md) | D-25 image vulnerability evidence: exact CVEs, exploitability, fixes, exposure, gate G-VULN |
 | [LICENSES.md](LICENSES.md) | Third-party licence record (ADR-0004 C-4.3) |
