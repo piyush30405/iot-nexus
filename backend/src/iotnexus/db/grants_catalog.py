@@ -14,6 +14,7 @@ CREDENTIAL_TABLES = (
     "user_mfa_totp",
     "user_recovery_codes",
     "mfa_enrollment_tokens",
+    "password_reset_tokens",
 )
 PLATFORM_USER_COLUMNS = frozenset(
     {"id", "email", "display_name", "status", "is_platform_admin", "created_at"}

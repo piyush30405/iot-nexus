@@ -47,6 +47,7 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | POST | `/auth/logout` | session | deletes session |
 | GET | `/auth/session` | session | user, memberships (org id, name, role), CSRF token |
 | POST | `/auth/password` | session, MFA complete, recent re-auth (D-31) | change own password; revokes other sessions; rotates this one |
+| POST | `/auth/password-reset` | public (throttled per token and IP) | body `{token, new_password}`; completes a one-time link issued by the platform CLI (D-30); single use; revokes every session |
 | POST | `/auth/reauth` | session, MFA complete | password, plus `totp_code` when MFA is enabled; valid 10 min (D-31) |
 | GET | `/auth/mfa` | session (MFA may be pending) | `required`, `enrolled`, `verified`, `pending`, `recovery_codes_remaining` |
 | POST | `/auth/mfa/totp/enroll` | session (MFA may be pending) | starts (re-)enrolment; returns secret, otpauth URI and QR SVG once (`no-store`). Proof: `enrollment_token` for a first enrolment of an MFA-required user (D-29); recent re-auth for voluntary enrolment; MFA-verified session + recent password-and-TOTP re-auth to replace |
@@ -114,7 +115,11 @@ Permission names refer to [AUTHZ_MODEL.md](AUTHZ_MODEL.md).
 | PATCH | `/platform/orgs/{org_id}` (status) |
 | POST | `/platform/orgs/{org_id}/admin-invitations` |
 | GET | `/platform/health` (component readiness, outbox/ingest summary) |
-| POST | `/platform/outbox/{job_id}/requeue` |
+| POST | `/platform/outbox/{job_id}/requeue` (Phase 4, with the outbox) |
+
+Platform routes need an MFA-verified session of a user with `is_platform_admin` (set only by the CLI). `PATCH /platform/orgs/{org_id}` takes `If-Match`. Responses carry org metadata and member counts only (D-8).
+
+**Platform CLI (D-30, runs as `iotn_owner`):** `iotnexus admin create-platform-admin`, `reset-password` (e-mails a 30-minute one-time link; the link is invalidated if delivery fails, never printed), `reset-mfa` (removes the factor; MFA-required users get a new enrolment link), `deactivate-user`, `reactivate-user`. Every command is audited and revokes all of the user's sessions.
 
 ### Operational (not under `/api/v1`; internal ports for metrics)
 `GET /healthz`, `GET /readyz` on every process; `GET /metrics` on an internal port.

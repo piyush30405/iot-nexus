@@ -75,14 +75,26 @@ APPS: list[Any] = []  # the running apps of the current scenario (for service-le
 Scenario = Callable[[Callable[..., httpx.AsyncClient], FixedClock], Awaitable[None]]
 
 
-def run(settings: Settings, scenario: Scenario, *, instances: int = 1, mailer: Any = None) -> None:
+def run(
+    settings: Settings, scenario: Scenario, *, instances: int = 1, mailer: Any = None, platform: bool = False
+) -> None:
     """Run `scenario(make_client, clock)` against fresh app instances, each with its own engine and pool."""
 
     async def main() -> None:
         clock = FixedClock(T0)
         engines = [create_engine_for(settings, "app") for _ in range(instances)]
+        factory = platform_factory(settings) if platform else None
         apps = [
-            create_app(settings, "api", e, clock=clock, passwords=PASSWORDS, mailer=mailer) for e in engines
+            create_app(
+                settings,
+                "api",
+                e,
+                clock=clock,
+                passwords=PASSWORDS,
+                mailer=mailer,
+                platform_engine_factory=factory,
+            )
+            for e in engines
         ]
         APPS[:] = apps
         clients: list[httpx.AsyncClient] = []
@@ -216,3 +228,51 @@ def read_ports() -> tuple[int, int]:
     return int(env.get("IOTN_HOST_MAILPIT_SMTP_PORT", "11025")), int(
         env.get("IOTN_HOST_MAILPIT_UI_PORT", "18025")
     )
+
+
+def platform_factory(settings: Settings) -> Callable[[], Any]:
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from iotnexus.ops.platform.db import PlatformDbSettings
+
+    password = read_env().get("IOTN_DB_PLATFORM_PASSWORD", "")
+    cfg = PlatformDbSettings(
+        db_host=settings.db_host,
+        db_port=settings.db_port,
+        db_name=settings.db_name,
+        db_platform_password=SecretStr(password),
+    )
+    return lambda: create_async_engine(cfg.database_url())
+
+
+def read_env() -> dict[str, str]:
+    from pathlib import Path
+
+    env = {}
+    for line in (Path(__file__).resolve().parents[3] / ".env").read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and not line.startswith("#"):
+            env[key.strip()] = value.strip()
+    return env
+
+
+def add_platform_admin(owner_engine: Engine) -> Member:
+    """Seeded exactly like the CLI would (is_platform_admin is writable only by iotn_owner)."""
+    email = f"pa-{uuid.uuid4().hex[:12]}@example.test"
+    secret = totp.new_secret()
+    with owner_engine.begin() as c:
+        uid = c.execute(
+            text(
+                "INSERT INTO users (email, display_name, password_hash, is_platform_admin) "
+                "VALUES (:e, 'Platform', :h, true) RETURNING id"
+            ),
+            {"e": email, "h": PASSWORDS.hash(GOOD)},
+        ).scalar_one()
+        c.execute(
+            text(
+                "INSERT INTO user_mfa_totp (user_id, secret_enc, key_id, confirmed_at) "
+                "VALUES (:u, :s, 1, now())"
+            ),
+            {"u": uid, "s": SeedCipher(_key(KEY_A)).encrypt(uid, secret)},
+        )
+    return Member(email, uid, uuid.uuid4(), secret)

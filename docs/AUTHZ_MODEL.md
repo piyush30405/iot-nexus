@@ -55,7 +55,7 @@ For a user who is a platform admin or holds `org_admin` in **any** org:
 - other users may enrol voluntarily; for them MFA is optional in release 1 (RR-01).
 
 ### 2.4 Public (unauthenticated, throttled per ADR-0015)
-`POST /auth/login`, `POST /invitations/preview`, `POST /invitations/accept` (tokens in the request body, API_SPEC §3), `/healthz`, `/readyz`.
+`POST /auth/login`, `POST /auth/password-reset`, `POST /invitations/preview`, `POST /invitations/accept` (tokens in the request body, API_SPEC §3), `/healthz`, `/readyz`.
 
 ## 3. Platform scope (`is_platform_admin`)
 | Permission | Platform admin | Endpoints |

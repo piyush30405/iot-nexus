@@ -19,8 +19,15 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from iotnexus.audit.writer import AuditEvent, record, record_detached
 from iotnexus.clock import Clock
-from iotnexus.errors import InvalidCredentials, LoginLocked, NotAuthenticated, ReauthRequired, SessionExpired
-from iotnexus.identity import sessions, users
+from iotnexus.errors import (
+    InvalidCredentials,
+    LoginLocked,
+    NotAuthenticated,
+    NotFound,
+    ReauthRequired,
+    SessionExpired,
+)
+from iotnexus.identity import sessions, tokens, users
 from iotnexus.identity.passwords import Passwords
 from iotnexus.identity.sessions import SessionRow
 from iotnexus.identity.throttle import Throttle
@@ -226,3 +233,53 @@ class IdentityService:
                 ),
             )
         return token
+
+    async def complete_password_reset(self, token: str, new_password: str, meta: RequestMeta) -> None:
+        """D-30: consume a CLI-issued one-time reset link. Single use, throttled, revokes every session."""
+        now = self.clock.now()
+        token_hash = tokens.parse(token)
+        keys = [self.throttle.key("reset", token_hash.hex() if token_hash else "malformed")]
+        if meta.ip:
+            keys.append(self.throttle.key("ip", meta.ip))
+        await self.throttle.attempt(keys, now)
+        invalid = NotFound("This reset link is not valid. Ask a platform administrator for a new one.")
+        if token_hash is None:
+            raise invalid
+        async with self.engine.begin() as conn:
+            user_id = (
+                await conn.execute(
+                    text(
+                        "SELECT user_id FROM password_reset_tokens WHERE token_hash = :h "
+                        "AND used_at IS NULL AND expires_at > :now"
+                    ),
+                    {"h": token_hash, "now": now},
+                )
+            ).scalar_one_or_none()
+            user = await users.by_id(conn, user_id) if user_id else None
+            if user is None or not user.active:
+                raise invalid
+        self.passwords.check_policy(new_password, user.email)
+        async with self.engine.begin() as conn:
+            claimed = await conn.execute(
+                text(
+                    "UPDATE password_reset_tokens SET used_at = :now WHERE token_hash = :h "
+                    "AND used_at IS NULL AND expires_at > :now"
+                ),
+                {"h": token_hash, "now": now},
+            )
+            if claimed.rowcount != 1:
+                raise invalid
+            await users.set_password(conn, user.id, self.passwords.hash(new_password), now)
+            revoked = await sessions.revoke_all(conn, user.id)
+            await record(
+                conn,
+                self._event(
+                    "user.password_reset",
+                    meta,
+                    actor_type="user",
+                    actor_id=user.id,
+                    target_type="user",
+                    target_id=user.id,
+                    details={"sessions_revoked": revoked},
+                ),
+            )

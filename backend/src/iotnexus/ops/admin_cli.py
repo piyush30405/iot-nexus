@@ -12,17 +12,20 @@ import asyncio
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from iotnexus.audit.writer import AuditEvent, record
 from iotnexus.config import Settings
-from iotnexus.identity import recovery_codes, totp
+from iotnexus.identity import recovery_codes, tokens, totp
 from iotnexus.identity.crypto import SeedCipher
 from iotnexus.identity.passwords import Passwords
 from iotnexus.identity.users import normalise_email
+from iotnexus.mail import Mailer
+from iotnexus.orgs.policy import requires_mfa
 
 
 @dataclass(frozen=True)
@@ -119,3 +122,146 @@ def print_bootstrap(result: BootstrapResult, env: str, out: Callable[[str], None
     out("Recovery codes (each works once; keep them offline):")
     for code in result.recovery_codes:
         out(f"  {code}")
+
+
+# ---------- D-30 / S-4: account resets, platform CLI only ----------
+
+RESET_TTL_MINUTES = 30
+
+
+async def _with_user(settings: Settings, email: str) -> tuple[Any, uuid.UUID, str]:
+    engine = create_async_engine(settings.database_url("owner"))
+    async with engine.begin() as conn:
+        row = (
+            await conn.execute(
+                text("SELECT id, status FROM users WHERE email = :e"), {"e": normalise_email(email)}
+            )
+        ).one_or_none()
+    if row is None:
+        await engine.dispose()
+        raise AdminCliError("no user with this e-mail")
+    return engine, row.id, row.status
+
+
+async def _revoke_and_audit(conn: Any, user_id: uuid.UUID, action: str, **details: object) -> int:
+    result = await conn.execute(text("DELETE FROM user_sessions WHERE user_id = :u"), {"u": user_id})
+    revoked = int(result.rowcount)
+    await record(
+        conn,
+        AuditEvent(
+            action=action,
+            actor_type="cli",
+            target_type="user",
+            target_id=user_id,
+            details={"sessions_revoked": revoked, **details},
+        ),
+    )
+    return revoked
+
+
+async def _reset_password(settings: Settings, email: str, mailer: Mailer, now: datetime) -> None:
+    engine, user_id, status = await _with_user(settings, email)
+    token, token_hash = tokens.new_token()
+    try:
+        async with engine.begin() as conn:
+            if status != "active":
+                raise AdminCliError("the account is deactivated; reactivate it first")
+            await conn.execute(
+                text(
+                    "INSERT INTO password_reset_tokens (user_id, token_hash, created_at, expires_at) "
+                    "VALUES (:u, :h, :now, :exp)"
+                ),
+                {
+                    "u": user_id,
+                    "h": token_hash,
+                    "now": now,
+                    "exp": now + timedelta(minutes=RESET_TTL_MINUTES),
+                },
+            )
+            await _revoke_and_audit(conn, user_id, "user.password_reset_issued")
+        ok = await mailer.send(
+            normalise_email(email),
+            "IoT Nexus: reset your password",
+            "A platform administrator reset your password. Choose a new one within 30 minutes:\n"
+            f"{settings.public_origin}/reset-password#token={token}\n",
+            template="password_reset",
+        )
+        if not ok:  # never fall back to showing the token: invalidate it instead (P2-11)
+            async with engine.begin() as conn:
+                await conn.execute(
+                    text("UPDATE password_reset_tokens SET used_at = :now WHERE token_hash = :h"),
+                    {"now": now, "h": token_hash},
+                )
+            raise AdminCliError(
+                "e-mail delivery failed; the reset link was invalidated (check IOTN_SMTP_HOST)"
+            )
+    finally:
+        await engine.dispose()
+
+
+async def _reset_mfa(settings: Settings, email: str, mailer: Mailer, now: datetime) -> bool:
+    """Removes the factor and recovery codes; MFA-required users get a fresh enrolment link (D-29)."""
+    engine, user_id, _ = await _with_user(settings, email)
+    token, token_hash = tokens.new_token()
+    try:
+        async with engine.begin() as conn:
+            await conn.execute(text("DELETE FROM user_mfa_totp WHERE user_id = :u"), {"u": user_id})
+            await conn.execute(text("DELETE FROM user_recovery_codes WHERE user_id = :u"), {"u": user_id})
+            platform_admin = (
+                await conn.execute(text("SELECT is_platform_admin FROM users WHERE id = :u"), {"u": user_id})
+            ).scalar_one()
+            roles = (
+                (await conn.execute(text("SELECT role FROM iotn_user_memberships(:u)"), {"u": user_id}))
+                .scalars()
+                .all()
+            )
+            required = requires_mfa(bool(platform_admin), roles)
+            if required:
+                await conn.execute(
+                    text(
+                        "INSERT INTO mfa_enrollment_tokens (user_id, token_hash, created_at, expires_at) "
+                        "VALUES (:u, :h, :now, :exp)"
+                    ),
+                    {"u": user_id, "h": token_hash, "now": now, "exp": now + timedelta(minutes=30)},
+                )
+            await _revoke_and_audit(conn, user_id, "auth.mfa_reset", enrolment_link=required)
+        if required and not await mailer.send(
+            normalise_email(email),
+            "IoT Nexus: set up multi-factor authentication again",
+            "A platform administrator reset your multi-factor authentication. Set it up within 30 minutes:\n"
+            f"{settings.public_origin}/mfa/enroll#token={token}\n",
+            template="mfa_enrollment",
+        ):
+            raise AdminCliError("MFA was reset, but the enrolment e-mail failed; run reset-mfa again")
+        return required
+    finally:
+        await engine.dispose()
+
+
+async def _set_status(settings: Settings, email: str, status: str) -> None:
+    engine, user_id, current = await _with_user(settings, email)
+    try:
+        if current == status:
+            raise AdminCliError(f"the account is already {status}")
+        async with engine.begin() as conn:
+            await conn.execute(
+                text("UPDATE users SET status = :s, updated_at = now() WHERE id = :u"),
+                {"s": status, "u": user_id},
+            )
+            await _revoke_and_audit(
+                conn, user_id, "user.deactivated" if status == "deactivated" else "user.reactivated"
+            )
+    finally:
+        await engine.dispose()
+
+
+def reset_password(settings: Settings, email: str, mailer: Mailer, *, now: datetime | None = None) -> None:
+    asyncio.run(_reset_password(settings, email, mailer, now or datetime.now(UTC)))
+
+
+def reset_mfa(settings: Settings, email: str, mailer: Mailer, *, now: datetime | None = None) -> bool:
+    return asyncio.run(_reset_mfa(settings, email, mailer, now or datetime.now(UTC)))
+
+
+def set_user_status(settings: Settings, email: str, status: str) -> None:
+    asyncio.run(_set_status(settings, email, status))

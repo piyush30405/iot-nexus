@@ -24,6 +24,7 @@ from iotnexus.api.routes import auth as auth_routes
 from iotnexus.api.routes import invitations as invitation_routes
 from iotnexus.api.routes import mfa as mfa_routes
 from iotnexus.api.routes import orgs as org_routes
+from iotnexus.api.routes import platform as platform_routes
 from iotnexus.clock import Clock, SystemClock
 from iotnexus.config import Settings
 from iotnexus.db.engine import create_engine_for
@@ -38,6 +39,7 @@ from iotnexus.identity.throttle import Throttle
 from iotnexus.mail import Mailer, SmtpMailer
 from iotnexus.observability import HTTP_DURATION, HTTP_REQUESTS
 from iotnexus.ops.health import build_health_router
+from iotnexus.ops.platform.wiring import build_platform_service
 from iotnexus.orgs.invitations import InvitationService
 from iotnexus.orgs.memberships import user_memberships
 from iotnexus.orgs.policy import requires_mfa
@@ -132,6 +134,7 @@ def create_app(
     clock: Clock | None = None,
     passwords: Passwords | None = None,
     mailer: Mailer | None = None,
+    platform_engine_factory: Callable[[], AsyncEngine] | None = None,
 ) -> FastAPI:
     db = engine or create_engine_for(settings, "app")
     expected_head = head_revision()
@@ -147,6 +150,9 @@ def create_app(
             else "health and readiness only",
         )
         yield
+        platform = getattr(app.state, "platform", None)
+        if platform is not None:
+            await platform.dispose()
         await db.dispose()
 
     app = FastAPI(
@@ -162,14 +168,23 @@ def create_app(
     async def readiness() -> dict[str, str]:
         return await check_database(db, expected_head)
 
+    app.state.readiness = readiness
     app.include_router(build_health_router(role, readiness))
     if role == "api":
         app.state.services = build_services(settings, db, clock, passwords, mailer)
+        # Kept apart from `services` so only the platform router reaches it (P2-6).
+        app.state.platform = build_platform_service(
+            app.state.services.identity.clock,
+            app.state.services.mailer,
+            settings.public_origin,
+            platform_engine_factory,
+        )
         app.include_router(auth_routes.router)
         app.include_router(mfa_routes.router)
         app.include_router(org_routes.router)
         app.include_router(invitation_routes.org_router)
         app.include_router(invitation_routes.public_router)
+        app.include_router(platform_routes.router)
 
     @app.middleware("http")
     async def request_context(

@@ -54,8 +54,34 @@ def _admin(args: argparse.Namespace, settings: Settings) -> int:
 
     from iotnexus.errors import DomainError
     from iotnexus.identity.passwords import Passwords, load_denylist, make_hasher
-    from iotnexus.ops.admin_cli import AdminCliError, create_platform_admin, print_bootstrap
+    from iotnexus.mail import SmtpMailer
+    from iotnexus.ops.admin_cli import (
+        AdminCliError,
+        create_platform_admin,
+        print_bootstrap,
+        reset_mfa,
+        reset_password,
+        set_user_status,
+    )
 
+    mailer = SmtpMailer(settings.smtp_host, settings.smtp_port, settings.mail_from, settings.smtp_timeout_s)
+    try:
+        if args.admin_cmd == "reset-password":
+            reset_password(settings, args.email, mailer)
+            print("reset link e-mailed; all sessions revoked")
+            return 0
+        if args.admin_cmd == "reset-mfa":
+            link = reset_mfa(settings, args.email, mailer)
+            print("MFA removed; all sessions revoked" + ("; enrolment link e-mailed" if link else ""))
+            return 0
+        if args.admin_cmd in ("deactivate-user", "reactivate-user"):
+            status = "deactivated" if args.admin_cmd == "deactivate-user" else "active"
+            set_user_status(settings, args.email, status)
+            print(f"account {status}; all sessions revoked")
+            return 0
+    except (AdminCliError, DomainError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     denylist = load_denylist(Path(str(files("iotnexus.identity") / "data" / "common_passwords.txt")))
     passwords = Passwords(make_hasher(settings.env), denylist)
     try:
@@ -98,6 +124,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     cpa.add_argument("--email", required=True)
     cpa.add_argument("--name", required=True)
     cpa.add_argument("--password-stdin", action="store_true", help="read the password from one stdin line")
+    for name, help_text in (
+        ("reset-password", "e-mail a one-time password reset link; revokes all sessions (D-30)"),
+        ("reset-mfa", "remove a user's MFA; admins get a new enrolment link; revokes all sessions"),
+        ("deactivate-user", "deactivate an account everywhere; revokes all sessions"),
+        ("reactivate-user", "reactivate a deactivated account"),
+    ):
+        admin.add_parser(name, help=help_text).add_argument("--email", required=True)
     ops = sub.add_parser("ops", help="operations").add_subparsers(dest="ops_cmd", required=True)
     ret = ops.add_parser("retention-set", help="change a hypertable retention policy (C-12.8)")
     ret.add_argument("hypertable")

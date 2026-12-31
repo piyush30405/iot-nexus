@@ -86,4 +86,23 @@ forbidden_modules = ["fastapi", "starlette", "uvicorn"]
 name = "Platform DB access is confined to ops.platform"
 type = "forbidden"
 source_modules = ["iotnexus.api", "iotnexus.db", "iotnexus.dev", "iotnexus.identity", "iotnexus.orgs", "iotnexus.audit", "iotnexus.ops.health", "iotnexus.ops.retention", "iotnexus.ops.disk_guard", "iotnexus.ops.vuln_gate"]
-forbidden_modules = ["iotnexus.ops.platform.db"]
+forbidden_modules = ["iotnexus.ops.platform.db", "iotnexus.ops.platform.wiring"]
+# The one permitted edge: the app factory builds the platform service (engine created lazily, platform
+# routes only). Every other api module importing the wiring or the engine breaks this contract.
+ignored_imports = ["iotnexus.api.app -> iotnexus.ops.platform.wiring"]
+
+[[tool.importlinter.contracts]]
+# P2-6: ordinary request handlers cannot import any platform code; only api.routes.platform and the app
+# factory (via the wiring edge above) touch iotnexus.ops.platform.
+name = "Ordinary request handlers never touch platform code"
+type = "forbidden"
+source_modules = [
+    "iotnexus.api.deps",
+    "iotnexus.api.tenancy",
+    "iotnexus.api.security",
+    "iotnexus.api.routes.auth",
+    "iotnexus.api.routes.mfa",
+    "iotnexus.api.routes.orgs",
+    "iotnexus.api.routes.invitations",
+]
+forbidden_modules = ["iotnexus.ops.platform"]

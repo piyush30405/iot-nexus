@@ -19,6 +19,7 @@ from iotnexus.identity.schemas import (
     MembershipView,
     MfaView,
     PasswordChangeRequest,
+    PasswordResetRequest,
     ReauthRequest,
     SessionView,
     UserView,
@@ -102,4 +103,15 @@ async def change_password(
     principal = await svc.identity.authenticate(token)
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     set_session_cookies(response, token, csrf_token(svc.session_key, principal.session.id))
+    return response
+
+
+@router.post(
+    "/password-reset", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_origin)]
+)
+async def password_reset(body: PasswordResetRequest, svc: ServicesDep, meta: MetaDep) -> Response:
+    """Public: completes a one-time reset link issued by the platform CLI (D-30). Then sign in normally."""
+    await svc.identity.complete_password_reset(body.token, body.new_password, meta)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.headers["Cache-Control"] = "no-store"
     return response

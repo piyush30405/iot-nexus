@@ -54,3 +54,9 @@ class SessionView(BaseModel):
     idle_expires_at: datetime
     absolute_expires_at: datetime
     reauth_valid_until: datetime | None
+
+
+class PasswordResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    new_password: str = Field(min_length=1, max_length=256)
