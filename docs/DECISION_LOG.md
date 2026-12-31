@@ -44,6 +44,8 @@ Every product, architecture and process decision, with its approval status.
 | D-33 | A-1: invitation/enrolment e-mail sent synchronously to SMTP after commit (5 s timeout, delivery status, re-send issues a new token; link never shown to the inviter) until the Phase 4 outbox | PHASE_2_PLAN §4 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | P2-11 |
 | D-34 | A-2: members of a suspended org get 403 `org_suspended` on that org's routes | PHASE_2_PLAN §4 | user | **Approved** 2026-12-31 (user, Phase 2 design review) | — |
 
+| D-35 | Phase 2 (identity, tenancy, admin MFA) sign-off | [PHASE_2_REPORT.md](PHASE_2_REPORT.md) §6–§7 | user | **Approved** 2026-12-31 (user: "Sign off Phase 2") | Evidence: GitHub CI green on `8d969c4` (run 52928449720); PR #6 merged as `a2e8fcd`. Phase 3 needs the user's explicit authorisation |
+
 ### Phase 2 mandatory security conditions (user, 2026-12-31)
 | Id | Condition |
 |---|---|

@@ -1,6 +1,6 @@
 # Phase 2 report: identity, tenancy and admin MFA
 
-- **Date:** 2026-12-31 · **State:** all ten work packages (WP2.0–WP2.9) implemented on branch `phase-2/identity-tenancy-mfa`. Local evidence is green; see §4. **Phase 2 is not complete until** the branch has a green GitHub CI run, is reviewed, and the user signs it off. Nothing is merged into `main`.
+- **Date:** 2026-12-31 · **State:** **Phase 2 is complete: signed off by the user on 2026-12-31** (D-35). All ten work packages (WP2.0–WP2.9) passed every required GitHub check (run 52928449720 on `8d969c4`). PR #6 was merged into `main` with the user's approval as merge commit `a2e8fcd` (§7).
 - **Authorised by the user (2026-12-31):** design decisions S-1…S-6, A-1 and A-2, with mandatory conditions P2-1…P2-12 (DECISION_LOG D-27…D-34). Plan: [PHASE_2_PLAN.md](PHASE_2_PLAN.md).
 
 ## 1. Delivered (by work package)
@@ -57,7 +57,7 @@
 
 ## 5. Open items and approvals
 1. ~~Common-password dataset download~~: approved and done 2026-12-31 (1,205 entries bundled; LICENSES.md).
-2. **First GitHub CI run for the Phase 2 branch:** not started (no PR yet). It is needed before the phase can close.
+2. ~~First GitHub CI run~~: green on run 52928449720 on `8d969c4`; merged as `a2e8fcd` (§7).
 3. **Phase 4 dependencies:** outbox-based e-mail delivery (A-1) and `POST /platform/outbox/{id}/requeue`.
 4. **Later phases:** T-IAM-014 (workers), WebSocket and export isolation tests.
 
@@ -77,3 +77,21 @@
   9. org and member pages;
   10. axe with no violations on two pages.
 - **Synthetic data only:** the E2E run creates synthetic users in the local dev database. CI uses an ephemeral stack. No real data was touched (I-1).
+
+## 7. Review, CI, merge and sign-off (2026-12-31)
+- **Review fixes on PR #6:**
+  - `36975ad`: the Codex P2 finding. Cleanup before a 401 (deleting an expired session, revoking a deactivated user's sessions) was rolled back because the error was raised inside the transaction. It now commits first. Two regression tests failed before the fix. The other raise-in-transaction sites were audited: none needed a change.
+  - `8d969c4`: CI end-to-end found a real race. React StrictMode started MFA enrolment twice, and each start replaced the pending secret. Enrolment now starts exactly once, and fragment tokens are read purely. The regression test failed with 2 requests on the old code.
+- **GitHub CI:** run 52928449720 on `8d969c4`, all three required checks passed:
+
+  | Required check | Result |
+  |---|---|
+  | `backend-static-and-unit` | pass (32 s) |
+  | `frontend-static-unit-build` | pass (26 s) |
+  | `integration` | pass (1 min 55 s) |
+
+- **Merge:** with the user's explicit approval, PR #6 was merged on 2026-12-31 as merge commit `a2e8fcd`, pinned to head `8d969c4`.
+- **Sign-off:** the user signed off Phase 2 as complete on 2026-12-31 (DECISION_LOG D-35).
+- **Branch:** `phase-2/identity-tenancy-mfa` is kept.
+- **Phase 3:** not started; it needs the user's explicit authorisation.
+

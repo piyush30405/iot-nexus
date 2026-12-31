@@ -3,26 +3,26 @@
 - **As of:** Phase 0 (2026-12-30). **No requirement is implemented or verified yet.** Status values: `Designed` (design + planned tests exist) → `Implemented` → `Verified` (test evidence recorded: commit SHA + CI run) · `Deferred` (approved exception) · `Blocked` (dependency).
 - **Phase 1 update (2026-12-30):** `Implemented (local evidence)` means the code exists and its tests passed locally on 2026-12-30 (commands and results in PHASE_1_REPORT.md). It is not yet `Verified`, because nothing is committed and no CI run exists.
 - **CI update (2026-12-31):** Phase 1 is committed and merged into `main` (merge commit `4d67d8b`). Its tests ran green in GitHub Actions on `0e2d055` (run 52841624183; PHASE_1_REPORT §13). Rows keep their `Implemented` labels until each requirement's evidence is reviewed and promoted to `Verified`.
-- **Phase 2 update (2026-12-31):** identity, tenancy and admin MFA rows are `Implemented (local evidence, Phase 2)`: code on branch `phase-2/identity-tenancy-mfa`, tests passing locally (PHASE_2_REPORT). They become `Verified` once the Phase 2 branch has a green GitHub CI run and is merged.
+- **Phase 2 update (2026-12-31):** identity, tenancy and admin MFA rows are `Implemented (local evidence, Phase 2)`: code on branch `phase-2/identity-tenancy-mfa`, tests passing locally (PHASE_2_REPORT). **Promoted to `Verified` on 2026-12-31:** GitHub CI run 52928449720 on `8d969c4` was green, and PR #6 was merged as `a2e8fcd`. Rows marked Partial keep that status until their later-phase tests exist.
 - Modules refer to `backend/src/iotnexus/<module>` and `frontend/src/features/<area>` (ENGINEERING_STANDARDS §1). Tests refer to [TEST_STRATEGY.md](TEST_STRATEGY.md) §4.
 
 ## Functional requirements
 | Req | Design / ADR | Module(s) | Tests | Phase | Status |
 |---|---|---|---|---|---|
-| FR-IAM-001 | ADR-0006, API_SPEC §3 | identity, api | T-IAM-001 | 2 | Implemented (local evidence, Phase 2) |
-| FR-IAM-002 | ADR-0014, AUTHZ_MODEL §2, DATA_MODEL 3.1 | orgs | T-IAM-002, T-IAM-017 | 2 | Implemented (local evidence, Phase 2) |
-| FR-IAM-003 | ADR-0005, DATA_MODEL §1 | db, all | T-IAM-003 | 2 | Implemented (local evidence, Phase 2) |
-| FR-IAM-004 | ADR-0005 L1 | api (deps), orgs | T-IAM-004 | 2 | Implemented (local evidence, Phase 2) |
+| FR-IAM-001 | ADR-0006, API_SPEC §3 | identity, api | T-IAM-001 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-IAM-002 | ADR-0014, AUTHZ_MODEL §2, DATA_MODEL 3.1 | orgs | T-IAM-002, T-IAM-017 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-IAM-003 | ADR-0005, DATA_MODEL §1 | db, all | T-IAM-003 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-IAM-004 | ADR-0005 L1 | api (deps), orgs | T-IAM-004 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
 | FR-IAM-005 | ADR-0005, ADR-0007, API_SPEC §4 | all, worker, api.ws, analytics | T-IAM-005-*, T-IAM-012, T-IAM-013, T-IAM-014, T-RT-003, T-RT-007, T-AN-003 | 2→7 | Partial (Phase 2): REST, nested resources, definer functions and connection pooling covered (T-IAM-005-*, T-IAM-012, T-IAM-013); workers, WebSockets and exports follow in Phases 4–7 |
-| FR-IAM-006 | ADR-0005, API_SPEC §2 | api | T-IAM-006 | 2 | Implemented (local evidence, Phase 2) |
-| FR-IAM-007 | ADR-0006 | identity | T-IAM-007, T-IAM-015 | 2 | Implemented (local evidence, Phase 2) |
-| FR-IAM-008 | AUTHZ_MODEL §6 | audit | T-IAM-008 | 2 | Implemented (local evidence, Phase 2) |
-| FR-IAM-009 | ADR-0006, ADR-0015 C-15.1 | identity | T-IAM-009, T-IAM-016 | 2 | Implemented (local evidence, Phase 2) |
-| FR-ORG-001 | API_SPEC | orgs | T-ORG-001 | 2 | Implemented (local evidence, Phase 2) |
-| FR-ORG-002 | AUTHZ_MODEL | orgs | T-ORG-002 | 2 | Implemented (local evidence, Phase 2) |
-| FR-ORG-003 | ADR-0006 onboarding | orgs, identity | T-ORG-003 | 2 | Implemented (local evidence, Phase 2) |
-| FR-ORG-004 | AUTHZ_MODEL §4, ADR-0014 C-14.4 | orgs | T-ORG-004, T-IAM-017 | 2 | Implemented (local evidence, Phase 2) |
-| FR-ORG-005 | AUTHZ_MODEL §6 | audit | T-ORG-005 | 2 | Implemented (local evidence, Phase 2) |
+| FR-IAM-006 | ADR-0005, API_SPEC §2 | api | T-IAM-006 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-IAM-007 | ADR-0006 | identity | T-IAM-007, T-IAM-015 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-IAM-008 | AUTHZ_MODEL §6 | audit | T-IAM-008 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-IAM-009 | ADR-0006, ADR-0015 C-15.1 | identity | T-IAM-009, T-IAM-016 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-ORG-001 | API_SPEC | orgs | T-ORG-001 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-ORG-002 | AUTHZ_MODEL | orgs | T-ORG-002 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-ORG-003 | ADR-0006 onboarding | orgs, identity | T-ORG-003 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-ORG-004 | AUTHZ_MODEL §4, ADR-0014 C-14.4 | orgs | T-ORG-004, T-IAM-017 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
+| FR-ORG-005 | AUTHZ_MODEL §6 | audit | T-ORG-005 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
 | FR-DEV-001 | DATA_MODEL 3.2, API_SPEC | devices | T-DEV-001 | 3 | Designed |
 | FR-DEV-002 | DATA_MODEL 3.2 constraints | devices | T-DEV-002 | 3 | Designed |
 | FR-DEV-003 | API_SPEC | devices | T-DEV-003, T-IAM-005-* (devices) | 3 | Designed |
@@ -74,11 +74,11 @@
 ## Non-functional requirements
 | Req | Design / ADR | Tests / evidence | Phase | Status |
 |---|---|---|---|---|
-| NFR-SEC-001 | AUTHZ_MODEL §1 | T-IAM-010, T-IAM-005-* | 2 | Implemented (local evidence, Phase 2) |
+| NFR-SEC-001 | AUTHZ_MODEL §1 | T-IAM-010, T-IAM-005-* | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
 | NFR-SEC-002 | ADR-0002, ADR-0010, DEPLOYMENT §3 | prod-mode startup checks; TLS config test | 8/9 | Designed |
-| NFR-SEC-003 | ADR-0006 (Argon2id) | unit test on hash params | 2 | Implemented (local evidence, Phase 2) |
+| NFR-SEC-003 | ADR-0006 (Argon2id) | unit test on hash params | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
 | NFR-SEC-004 | ADR-0006, API_SPEC, ADR-0013 C-11.1–11.4 | T-IAM-011, T-UI-SEC-001, T-AN-005 | 2→7, T-ALT-010 | Partial (Phase 2): input validation, secure cookies, session-bound CSRF and Origin checks (T-IAM-011); CSP and CSV rules follow |
-| NFR-SEC-005 | ADR-0005 | T-IAM-003/004/005/012 | 2 | Implemented (local evidence, Phase 2) |
+| NFR-SEC-005 | ADR-0005 | T-IAM-003/004/005/012 | 2 | Verified (Phase 2: CI run 52928449720 on `8d969c4`, merged `a2e8fcd`) |
 | NFR-REL-001 | ADR-0003, ADR-0008 | T-TEL-011, T-ALT-007, resilience suite | 4/6/8 | Designed |
 | NFR-REL-002 | ADR-0003, MQTT_CONTRACT §6 | T-TEL-005/006/007 | 4 | Designed |
 | NFR-PERF-001 | PRD §5, ADR-0009 workloads, ADR-0009 C-12.7 | T-NFR-PERF-001..003 | 8, T-OPS-008 | Designed (**workload approval pending**) |
@@ -100,7 +100,7 @@ Source of truth for these ids: SRS §4.9.
 | UR-3 | Test Mosquitto persistence, offline delivery, authentication, topic ACLs and reconnection before finalising the ingestion architecture | ADR-0002 acceptance note; ROADMAP gate G-BRK | T-BRK-001…005 | 3→4 (gate) | Designed |
 | UR-4 | No Kafka, Redis or other infrastructure without a demonstrated requirement | ADR-0003 migration triggers, ADR-0007 trigger, ADR-0015 | DECISION_LOG review per phase | all | Designed |
 | UR-5 | Keep all architecture decisions documented in ADRs | adr/ index (ADR-0012…0015 added for decisions previously only in other docs) | doc consistency check | all | Designed |
-| UR-6 (C-6.1) | Mandatory MFA for platform and organisation administrators before production release | ADR-0006 condition | T-IAM-015 | 2 (build), 9 (release gate) | Implemented (local evidence, Phase 2): enforced for every admin session (T-IAM-015); release gate remains Phase 9 |
+| UR-6 (C-6.1) | Mandatory MFA for platform and organisation administrators before production release | ADR-0006 condition | T-IAM-015 | 2 (build), 9 (release gate) | Verified (Phase 2, CI run 52928449720): enforced for every admin session (T-IAM-015); release gate remains Phase 9 |
 | C-3.1…3.6 | Outbox: idempotency, retry, dead-letter, backlog monitoring, load testing, documented migration path | ADR-0003 conditions + migration path | T-OUT-001…004, T-NFR-PERF-004 | 4, 8 | Designed |
 | C-4.1…4.6 | TimescaleDB: pin and validate versions, extensions, licensing, images, migration procedures | ADR-0004 checklist | T-OPS-005, T-OPS-006, T-OPS-007, Phase 1 report | 1, 8 | Partial: C-4.1/4.2/4.3/4.4 done; C-4.5 done (migrations tested; extension update 2.32.2 → 2.32.3 rehearsed on populated synthetic data 2026-12-31, measurements/C-4.5-extension-update.md); C-4.6 in Phase 8 |
 | C-9.1–C-9.4 | NOTIFY as wake-up signal only; REST/DB authoritative; reconnection, resubscription, missed-event recovery with authorisation; no lost critical updates | ADR-0007 conditions + recovery protocol; WEBSOCKET_CONTRACT §4a; API_SPEC change feeds | T-RT-002, T-RT-003, T-RT-006, T-RT-007, T-RT-008, T-RT-009 | 5 | Designed |
