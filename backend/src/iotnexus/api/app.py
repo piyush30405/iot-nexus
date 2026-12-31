@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from iotnexus import __version__
 from iotnexus.api.deps import Services
 from iotnexus.api.errors import error_response, install_error_handlers
+from iotnexus.api.routes import audit as audit_routes
 from iotnexus.api.routes import auth as auth_routes
 from iotnexus.api.routes import invitations as invitation_routes
 from iotnexus.api.routes import mfa as mfa_routes
@@ -184,6 +185,7 @@ def create_app(
         app.include_router(org_routes.router)
         app.include_router(invitation_routes.org_router)
         app.include_router(invitation_routes.public_router)
+        app.include_router(audit_routes.router)
         app.include_router(platform_routes.router)
 
     @app.middleware("http")

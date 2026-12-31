@@ -104,5 +104,6 @@ source_modules = [
     "iotnexus.api.routes.mfa",
     "iotnexus.api.routes.orgs",
     "iotnexus.api.routes.invitations",
+    "iotnexus.api.routes.audit",
 ]
 forbidden_modules = ["iotnexus.ops.platform"]
