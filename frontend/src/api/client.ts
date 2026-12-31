@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 /** Typed client for `/api/v1` (API_SPEC). Same-origin cookies carry the session (ADR-0006); unsafe methods
  * echo the session-bound CSRF token from the readable `__Host-iotn_csrf` cookie. Errors become `ApiError`
  * with the stable error code, so views branch on codes, never on message text. */
@@ -88,11 +90,22 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   return body as T;
 }
 
-/** Reads a one-time token from the URL fragment (e-mailed links use `#token=…` so it never hits server logs),
- * then removes it from the address bar and history. */
-export function takeFragmentToken(): string | undefined {
-  const match = /(?:^#|&)token=([A-Za-z0-9_-]{43})(?:&|$)/.exec(window.location.hash);
-  if (!match) return undefined;
-  window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  return match[1];
+/** Reads a one-time token from the URL fragment (e-mailed links use `#token=…` so it never reaches server
+ * logs). Pure, so it is safe in a React state initializer (StrictMode may call that twice). */
+export function readFragmentToken(hash: string = window.location.hash): string | undefined {
+  const match = /(?:^#|&)token=([A-Za-z0-9_-]{43})(?:&|$)/.exec(hash);
+  return match?.[1];
+}
+
+/** Removes the fragment (and so the token) from the address bar and history; call once from an effect. */
+export function clearFragment(): void {
+  if (window.location.hash)
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
+/** The token from the fragment, read once per mount; the address bar is cleared after mounting. */
+export function useFragmentToken(): string | undefined {
+  const [token] = useState(() => readFragmentToken());
+  useEffect(clearFragment, []);
+  return token;
 }

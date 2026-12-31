@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { MemoryRouter } from "react-router";
@@ -211,5 +212,34 @@ describe("members page", () => {
     expect(await screen.findByRole("combobox", { name: "Role of Bob" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Role of Ada" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Audit log" })).toBeInTheDocument();
+  });
+});
+
+describe("MFA enrolment page", () => {
+  it("starts enrolment exactly once, even under StrictMode (each start replaces the pending secret)", async () => {
+    const calls: string[] = [];
+    serve((url) => {
+      if (url.endsWith("/auth/session")) return { status: 200, body: session() };
+      if (url.endsWith("/auth/mfa/totp/enroll")) {
+        calls.push(url);
+        return {
+          status: 200,
+          body: { secret: "JBSWY3DPEHPK3PXP", otpauth_uri: "otpauth://totp/x", qr_svg: "<svg/>" },
+        };
+      }
+      return { status: 404, body: {} };
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <StrictMode>
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={["/mfa/enroll"]}>
+            <AppRoutes />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </StrictMode>,
+    );
+    expect(await screen.findByLabelText("Setup key")).toHaveTextContent("JBSWY3DPEHPK3PXP");
+    expect(calls).toHaveLength(1);
   });
 });

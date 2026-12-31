@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { api, ApiError, csrfToken, takeFragmentToken, toApiError } from "./client";
+import { api, ApiError, clearFragment, csrfToken, readFragmentToken, toApiError } from "./client";
 
 afterEach(() => {
   document.cookie = "__Host-iotn_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
@@ -58,13 +58,14 @@ describe("api client", () => {
     await expect(api("/api/v1/z", { method: "DELETE" })).resolves.toBeUndefined();
   });
 
-  it("reads one-time tokens from the fragment and removes them from the URL", () => {
+  it("reads one-time tokens from the fragment purely, and clears them separately", () => {
     const token = "A".repeat(43);
     window.history.replaceState(null, "", `/invite#token=${token}`);
-    expect(takeFragmentToken()).toBe(token);
+    expect(readFragmentToken()).toBe(token);
+    expect(readFragmentToken()).toBe(token); // pure: a second call (StrictMode) still sees it
+    clearFragment();
     expect(window.location.hash).toBe("");
-    window.history.replaceState(null, "", "/invite#token=short");
-    expect(takeFragmentToken()).toBeUndefined();
+    expect(readFragmentToken("#token=short")).toBeUndefined();
     expect(csrfToken("a=1")).toBeUndefined();
   });
 });

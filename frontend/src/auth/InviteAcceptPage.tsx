@@ -1,7 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { api, takeFragmentToken } from "../api/client";
+import { api, useFragmentToken } from "../api/client";
 import { ROLE_LABELS } from "../api/types";
 import { FormError } from "../components/FormError";
 import { useRefreshSession, useSession } from "./session";
@@ -18,7 +18,7 @@ export function InviteAcceptPage() {
   const navigate = useNavigate();
   const refresh = useRefreshSession();
   const session = useSession();
-  const [token] = useState(() => takeFragmentToken());
+  const token = useFragmentToken();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<unknown>(null);
 

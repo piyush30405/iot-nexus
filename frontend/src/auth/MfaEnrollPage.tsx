@@ -1,7 +1,7 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 
-import { api, takeFragmentToken } from "../api/client";
+import { api, useFragmentToken } from "../api/client";
 import { FormError } from "../components/FormError";
 import { useRefreshSession, useSession, homePath } from "./session";
 import { formValue } from "../components/forms";
@@ -17,27 +17,25 @@ export function MfaEnrollPage() {
   const navigate = useNavigate();
   const refresh = useRefreshSession();
   const session = useSession();
-  const [token] = useState(() => takeFragmentToken());
+  const token = useFragmentToken();
   const [start, setStart] = useState<Start | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  // Start exactly once per mount. Each start replaces the server's pending secret, so a second request
+  // (React StrictMode runs effects twice in development) could leave the page showing a secret that is no
+  // longer the pending one. The ref survives StrictMode's simulated unmount, so only one request is sent.
+  const started = useRef(false);
   useEffect(() => {
-    let active = true;
+    if (started.current) return;
+    started.current = true;
     api<Start>("/api/v1/auth/mfa/totp/enroll", {
       method: "POST",
       body: token ? { enrollment_token: token } : {},
     })
-      .then((s) => {
-        if (active) setStart(s);
-      })
-      .catch((e: unknown) => {
-        if (active) setError(e);
-      });
-    return () => {
-      active = false;
-    };
+      .then(setStart)
+      .catch(setError);
   }, [token]);
 
   async function onConfirm(event: SubmitEvent<HTMLFormElement>) {

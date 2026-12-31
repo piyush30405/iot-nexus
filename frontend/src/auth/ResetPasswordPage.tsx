@@ -1,12 +1,12 @@
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 
-import { api, takeFragmentToken } from "../api/client";
+import { api, useFragmentToken } from "../api/client";
 import { FormError } from "../components/FormError";
 import { formValue } from "../components/forms";
 
 export function ResetPasswordPage() {
-  const [token] = useState(() => takeFragmentToken());
+  const token = useFragmentToken();
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState(false);
 
