@@ -9,6 +9,8 @@ from iotnexus.api.security import SESSION_COOKIE, UNSAFE_METHODS, check_csrf, ch
 from iotnexus.config import Settings
 from iotnexus.identity.mfa import MfaService
 from iotnexus.identity.service import IdentityService, Principal, RequestMeta
+from iotnexus.mail import Mailer
+from iotnexus.orgs.service import OrgService
 
 
 @dataclass(frozen=True)
@@ -16,6 +18,8 @@ class Services:
     settings: Settings
     identity: IdentityService
     mfa: MfaService
+    orgs: OrgService
+    mailer: Mailer
     session_key: bytes
     trusted_proxies: list[ipaddress.IPv4Network | ipaddress.IPv6Network]
 

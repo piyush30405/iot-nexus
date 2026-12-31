@@ -22,27 +22,35 @@ from iotnexus.api.deps import Services
 from iotnexus.api.errors import error_response, install_error_handlers
 from iotnexus.api.routes import auth as auth_routes
 from iotnexus.api.routes import mfa as mfa_routes
+from iotnexus.api.routes import orgs as org_routes
 from iotnexus.clock import Clock, SystemClock
 from iotnexus.config import Settings
 from iotnexus.db.engine import create_engine_for
 from iotnexus.db.migrate import head_revision
 from iotnexus.db.readiness import check_database
+from iotnexus.identity import users
 from iotnexus.identity.crypto import SeedCipher
 from iotnexus.identity.mfa import MfaService
 from iotnexus.identity.passwords import Passwords, load_denylist, make_hasher
 from iotnexus.identity.service import IdentityService, Principal
 from iotnexus.identity.throttle import Throttle
+from iotnexus.mail import Mailer, SmtpMailer
 from iotnexus.observability import HTTP_DURATION, HTTP_REQUESTS
 from iotnexus.ops.health import build_health_router
 from iotnexus.orgs.memberships import user_memberships
 from iotnexus.orgs.policy import requires_mfa
+from iotnexus.orgs.service import AfterCommit, OrgService
 
 REQUEST_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
 log = structlog.get_logger()
 
 
 def build_services(
-    settings: Settings, db: AsyncEngine, clock: Clock | None = None, passwords: Passwords | None = None
+    settings: Settings,
+    db: AsyncEngine,
+    clock: Clock | None = None,
+    passwords: Passwords | None = None,
+    mailer: Mailer | None = None,
 ) -> Services:
     settings.validate_for_api()
     session_key = settings.session_key_bytes()
@@ -57,9 +65,43 @@ def build_services(
         mfa_requirement,
         enforce_for_admins=settings.require_admin_mfa,
     )
+    mailer = mailer or SmtpMailer(
+        settings.smtp_host, settings.smtp_port, settings.mail_from, settings.smtp_timeout_s
+    )
+
+    async def admin_without_mfa(conn: AsyncConnection, user_id: uuid.UUID) -> AfterCommit | None:
+        """D-29: e-mail a single-use enrolment link to a newly promoted admin who has no MFA yet."""
+        if await identity.mfa_enrolled(conn, user_id):
+            return None
+        user = await users.by_id(conn, user_id)
+        if user is None:
+            return None
+        token = await mfa.issue_enrollment_token(conn, user_id)
+        # Fragment, not query: the token never reaches server or proxy logs (P2-11).
+        link = f"{settings.public_origin}/mfa/enroll#token={token}"
+
+        async def send() -> None:
+            await mailer.send(
+                user.email,
+                "IoT Nexus: set up multi-factor authentication",
+                "You were given an administrator role.\n"
+                "Set up multi-factor authentication within 30 minutes:\n"
+                f"{link}\n\nIf you did not expect this, contact your organisation administrator.",
+                template="mfa_enrollment",
+            )
+
+        return send
+
+    orgs = OrgService(db, clock, admin_without_mfa)
     trusted = [ipaddress.ip_network(c, strict=False) for c in settings.trusted_proxy_cidrs]
     return Services(
-        settings=settings, identity=identity, mfa=mfa, session_key=session_key, trusted_proxies=trusted
+        settings=settings,
+        identity=identity,
+        mfa=mfa,
+        orgs=orgs,
+        mailer=mailer,
+        session_key=session_key,
+        trusted_proxies=trusted,
     )
 
 
@@ -76,6 +118,7 @@ def create_app(
     *,
     clock: Clock | None = None,
     passwords: Passwords | None = None,
+    mailer: Mailer | None = None,
 ) -> FastAPI:
     db = engine or create_engine_for(settings, "app")
     expected_head = head_revision()
@@ -108,9 +151,10 @@ def create_app(
 
     app.include_router(build_health_router(role, readiness))
     if role == "api":
-        app.state.services = build_services(settings, db, clock, passwords)
+        app.state.services = build_services(settings, db, clock, passwords, mailer)
         app.include_router(auth_routes.router)
         app.include_router(mfa_routes.router)
+        app.include_router(org_routes.router)
 
     @app.middleware("http")
     async def request_context(

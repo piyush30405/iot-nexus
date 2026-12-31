@@ -111,3 +111,11 @@ def requires_mfa(is_platform_admin: bool, roles: Iterable[str]) -> bool:
 def can_grant(granter: frozenset[Permission], role: str) -> bool:
     """AUTHZ §4.2: nobody can assign a role whose permission set exceeds their own."""
     return role in _ROLE_PERMISSIONS and permissions_for(role) <= granter
+
+
+def is_known_role(role: str) -> bool:
+    return role in _ROLE_PERMISSIONS
+
+
+def same_role(a: str, b: str) -> bool:
+    return a == b
