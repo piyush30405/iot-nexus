@@ -1,6 +1,6 @@
 # IoT Nexus 2.0 — Engineering documentation index
 
-**Phase:** 0 (Product discovery & engineering blueprint) · **Status:** Phase 0 **closed** (signed off 2026-12-30; D-12 final after MX-1); Phase 1 delivered and merged into `main` (CI green, 2026-12-31), awaiting sign-off; Phase 2 on hold · **Last updated:** 2026-12-31
+**Phase:** 0 (Product discovery & engineering blueprint) · **Status:** Phase 0 **closed** (signed off 2026-12-30; D-12 final after MX-1); Phase 1 **closed** (signed off 2026-12-31, D-26; CI green, merged into `main`); Phase 2 on hold until authorised · **Last updated:** 2026-12-31
 
 The root specs (`PROJECT_DESCRIPTION.md`, `SRS.md`, `PRP.md`, `PROJECT_PLAN_v1.0_SOURCE.md`, `ARCHITECTURE_v1.0_SOURCE.md`) are the **input baseline**. Their original text is preserved. After the Phase 0 reviews, `SRS.md` (§3, new §4.9, §6, §9), `PRP.md` (new "Phase 0 decisions" section, two annotations) and `ARCHITECTURE_v1.0_SOURCE.md` (status banner) were amended with dated notes, on the user's instruction, to remove conflicts with the approved decisions. The documents below are Phase 0 outputs. Each decision and deviation is recorded in [DECISION_LOG.md](DECISION_LOG.md).
 
