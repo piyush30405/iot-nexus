@@ -52,6 +52,7 @@ Rules:
 
 ## 4. Migrations
 - Alembic, run by the `migrate` one-shot or `iotnexus db upgrade`. `/readyz` fails if the DB is not at head.
+- **Phase 2 one-time step for an existing local volume:** migration 0003 needs the NOLOGIN role `iotn_definer`. Fresh volumes get it from `infra/postgres/init/02-definer-role.sh`. On an older volume, run that script once as the superuser: `docker compose -f infra/compose.yaml --env-file .env exec postgres sh /docker-entrypoint-initdb.d/02-definer-role.sh`. Migration 0003 stops with a clear message if the role is missing.
 - TimescaleDB extension update (ADR-0004 C-4.5), for every TimescaleDB version bump:
   1. rehearse first with `infra/rehearsals/timescaledb-extension-update.sh <current image> <new image>` (synthetic data, isolated; it must PASS);
   2. re-scan the new image and review the D-25 exceptions;

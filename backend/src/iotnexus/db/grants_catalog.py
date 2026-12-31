@@ -2,7 +2,7 @@
 
 - The platform (BYPASSRLS) role must not read credential tables, and may read only listed `users` columns.
 - The app role must not UPDATE, DELETE or TRUNCATE the audit log (append-only, TH-20).
-- Every SECURITY DEFINER function has a fixed search_path, no EXECUTE for PUBLIC, and is owned by iotn_owner.
+- Every SECURITY DEFINER function has a fixed search_path, no PUBLIC EXECUTE, and is owned by iotn_definer.
 Tables that do not exist yet are skipped; the migration tests assert they exist once created.
 """
 
@@ -86,7 +86,7 @@ def find_definer_violations(conn: Connection) -> list[str]:
             problems.append(f"{r.sig}: no fixed search_path")
         if r.public_exec:
             problems.append(f"{r.sig}: PUBLIC can EXECUTE")
-        if r.owner != "iotn_owner":
+        if r.owner != "iotn_definer":  # NOLOGIN, BYPASSRLS, column-limited (D-27)
             problems.append(f"{r.sig}: owned by {r.owner}")
     return problems
 

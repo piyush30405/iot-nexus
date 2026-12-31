@@ -65,3 +65,20 @@ def migrated(test_settings: Settings) -> None:
     from iotnexus.db import migrate
 
     migrate.upgrade(test_settings)
+
+
+@pytest.fixture(scope="session")
+def platform_engine(test_settings: Settings) -> Iterator[Engine]:
+    """BYPASSRLS role, for asserting what the platform pool can and cannot read (P2-6, F-6)."""
+    from iotnexus.ops.platform.db import PlatformDbSettings
+
+    env = read_env_file(REPO_ROOT / ".env")
+    cfg = PlatformDbSettings(
+        db_host=test_settings.db_host,
+        db_port=test_settings.db_port,
+        db_name=test_settings.db_name,
+        db_platform_password=SecretStr(env["IOTN_DB_PLATFORM_PASSWORD"]),
+    )
+    engine = create_engine(cfg.database_url())
+    yield engine
+    engine.dispose()

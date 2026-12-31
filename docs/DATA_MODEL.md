@@ -104,9 +104,12 @@ Every index is re-validated with `EXPLAIN (ANALYZE, BUFFERS)` against W1/W2 data
 ## 5. DB roles and grants
 | Role | Login | Privileges |
 |---|---|---|
-| `iotn_owner` | migrations only | owns schema and objects |
+| `iotn_owner` | migrations and the platform CLI (bootstrap, resets: D-30) | owns schema and tables; subject to FORCE RLS like every other role |
 | `iotn_app` | api/ingest/worker | `SELECT, INSERT, UPDATE, DELETE` on tenant tables (`INSERT, SELECT` on `audit_events`); `EXECUTE` on the `SECURITY DEFINER` helpers; `NOBYPASSRLS` |
-| `iotn_platform` | ops.platform + reconciler pool | `BYPASSRLS`, read on tenant tables limited to the columns the platform needs; writes only to `organizations`, `invitations`, `outbox` (requeue) |
+| `iotn_platform` | ops.platform + reconciler pool | `BYPASSRLS`, read on tenant tables limited to the columns the platform needs; writes only to `organizations`, `invitations`, `outbox` (requeue). **No access** to credential tables (`user_sessions`, `auth_throttle`, `user_mfa_totp`, `user_recovery_codes`, `mfa_enrollment_tokens`), `users.password_hash` or `invitations.token_hash` (Phase 2, F-6) |
+| `iotn_definer` | **NOLOGIN** | `BYPASSRLS`; owns the `SECURITY DEFINER` lookups (`iotn_user_memberships`, `iotn_membership_for`, `iotn_invitation_by_token_hash`); `SELECT` only on the exact columns they read. Functions have a fixed `search_path`, and `EXECUTE` is granted to `iotn_app` only (D-27, P2-4). Created by `infra/postgres/init/02-definer-role.sh` |
+
+**Phase 2 grant rule:** migration 0001's default privileges are broad, so each Phase 2 table first revokes them and then grants exactly what each role needs, often per column. For example, `iotn_app` cannot set `users.is_platform_admin` or `users.status`; account status and the platform flag change only through the CLI (D-30, AUTHZ_MODEL §3). `audit_events` is `INSERT, SELECT` for the app role, with an insert-only policy for org-less rows (D-28). The catalogue tests in `db/grants_catalog.py` check all of this.
 
 ## 6. Migration and test rules
 - One Alembic migration per change. Each has a `downgrade` unless it is irreversible, in which case it is marked and needs approval (CLAUDE.md, destructive migrations).
@@ -114,4 +117,5 @@ Every index is re-validated with `EXPLAIN (ANALYZE, BUFFERS)` against W1/W2 data
 - CI catalogue tests:
   1. every table with `organization_id` has RLS enabled and forced, plus the `org_isolation` policy;
   2. `iotn_app` with no `app.org_id` reads 0 rows from every tenant table;
-  3. no tenant FK lacks `organization_id` in its column list.
+  3. no tenant FK lacks `organization_id` in its column list;
+  4. least-privilege grants and safe `SECURITY DEFINER` functions (`find_grant_violations`, `find_definer_violations`; Phase 2).
